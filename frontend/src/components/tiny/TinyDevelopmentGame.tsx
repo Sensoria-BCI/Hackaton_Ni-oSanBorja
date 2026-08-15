@@ -300,7 +300,7 @@ function IntroScreen({ onContinue }: { onContinue: () => void }) {
         <TinyMascot
           mood="saluda"
           className="tiny-idle w-48 sm:w-56"
-          label="Tiny, la mascota de Neuroalianza, saludando"
+          label="Tiny, la mascota de Tinkuy, saludando"
         />
         <p className="max-w-xs text-base leading-relaxed text-muted-foreground">
           {t("tinyIntro")}

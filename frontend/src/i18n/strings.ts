@@ -82,6 +82,15 @@ export const strings = {
 
   // Inicio
   homeWelcome: { es: "Bienvenido", qu: "Allin hamusqayki", en: "Welcome" },
+  homeGuest: { es: "Familia", qu: "Ayllu", en: "Family" },
+  profileCaregiverOf: { es: "de", qu: "-pa", en: "of" },
+  profileNoPatient: {
+    es: "Aún no registraste al niño o niña",
+    qu: "Manaraqmi wawata qillqarqankichu",
+    en: "No child registered yet",
+  },
+  profilePatientSection: { es: "Paciente Asociado", qu: "Tupaq unquq", en: "Linked patient" },
+  profileInsurance: { es: "Seguro", qu: "Seguro", en: "Insurance" },
   homeActionChild: { es: "Mi hijo", qu: "Wawaymi", en: "My child" },
   homeActionRoute: { es: "Mi Ruta", qu: "Ñanniy", en: "My route" },
   homeActionResources: { es: "Recursos", qu: "Yanapaqkuna", en: "Resources" },

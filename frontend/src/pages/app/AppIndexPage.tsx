@@ -7,7 +7,6 @@ import {
   ArrowsClockwise,
   ListBullets,
   UsersThree,
-  Heartbeat,
   Info,
   CalendarCheck,
   Hospital,
@@ -25,7 +24,9 @@ import {
 import { TinyCoinsBadge } from "@/components/tiny/TinyCoinsBadge"
 import { useOptionalTinyProgress } from "@/context/TinyProgressContext"
 import { LanguageSheet } from "@/components/layout/LanguageSheet"
+import { BrandMark } from "@/components/layout/BrandMark"
 import { useOptionalLanguage } from "@/i18n/LanguageContext"
+import { useOptionalAuth } from "@/context/AuthContext"
 
 // Recursos destacados con portadas ilustradas
 const FEATURED_RESOURCES = [
@@ -57,6 +58,7 @@ export function AppIndexPage() {
   const [isAppointmentSheetOpen, setIsAppointmentSheetOpen] = useState(false)
   const tinyProgress = useOptionalTinyProgress()
   const { t } = useOptionalLanguage()
+  const session = useOptionalAuth()?.session ?? null
 
   return (
     <div className="-mx-4 -mt-4 flex flex-col">
@@ -72,13 +74,8 @@ export function AppIndexPage() {
 
         {/* Barra Superior con Logo y Selector de Idioma */}
         <div className="flex items-center justify-between relative z-10">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20">
-              <Heartbeat size={22} weight="bold" className="text-white" />
-            </div>
-            <span className="text-base font-normal text-white">
-              Neuro<span className="font-semibold text-white/90">alianza</span>
-            </span>
+          <Link to="/" className="group min-w-0">
+            <BrandMark variant="light" />
           </Link>
 
           <div className="flex items-center gap-2">
@@ -103,7 +100,7 @@ export function AppIndexPage() {
             {t("homeWelcome")}
           </p>
           <h1 className="text-3xl font-normal text-white tracking-tight">
-            Giovanny Jimenez
+            {session?.companionName || t("homeGuest")}
           </h1>
         </div>
 
@@ -197,7 +194,7 @@ export function AppIndexPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
-                  Mateo Quintanilla
+                  {session?.patientName || "Paciente sin registrar"}
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   Tele-interconsulta · INSN San Borja

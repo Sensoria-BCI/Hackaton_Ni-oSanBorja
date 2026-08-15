@@ -37,6 +37,7 @@ function fillRegistration(overrides: Record<string, string> = {}) {
     "Repite tu contraseña": "clave12345",
     "Tu nombre completo": "Rosa Quispe",
     "Nombre del niño, niña o adolescente": "Luana Quispe",
+    "Edad del niño o niña en meses": "9",
     "Vínculo contigo": "Madre",
     "Teléfono de contacto": "999888777",
     Distrito: "Ate",
@@ -123,6 +124,17 @@ describe("FamilyAccessPage", () => {
     expect(stored.insuranceLabel).toBe("EsSalud")
     expect(stored.insuranceCode).toBe("445566")
     expect(stored.patientName).toBe("Luana Quispe")
+    expect(stored.patientAgeMonths).toBe(9)
+  })
+
+  it("no registra con una edad fuera del rango de la libreta", () => {
+    renderAccess()
+    openRegisterTab()
+    fillRegistration({ "Edad del niño o niña en meses": "400" })
+    acceptConsent()
+    fireEvent.click(screen.getByRole("button", { name: /Crear mi acceso y entrar/ }))
+
+    expect(screen.getByRole("alert")).toHaveTextContent("entre 0 y 216 meses")
   })
 
   it("guarda el texto libre cuando el seguro es «Otro»", () => {

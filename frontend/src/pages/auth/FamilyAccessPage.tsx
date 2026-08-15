@@ -1,8 +1,10 @@
 import { useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { Heartbeat, Key, ShieldCheck } from "@phosphor-icons/react"
+import { Key, ShieldCheck } from "@phosphor-icons/react"
 
+import { BrandMark } from "@/components/layout/BrandMark"
 import { Button } from "@/components/ui/button"
+import { useOptionalCase } from "@/context/CaseContext"
 import { Input } from "@/components/ui/input"
 import {
   DEMO_DNI,
@@ -18,6 +20,7 @@ const EMPTY_REGISTRATION: FamilyRegistration = {
   dni: "",
   companionName: "",
   patientName: "",
+  patientAgeMonths: 0,
   relationship: "",
   phone: "",
   district: "",
@@ -57,12 +60,14 @@ export function FamilyAccessPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { signIn, register } = useAuth()
+  const caseContext = useOptionalCase()
 
   const [mode, setMode] = useState<AccessMode>("login")
   const [dni, setDni] = useState("")
   const [password, setPassword] = useState("")
   const [passwordConfirm, setPasswordConfirm] = useState("")
   const [form, setForm] = useState<FamilyRegistration>(EMPTY_REGISTRATION)
+  const [ageInput, setAgeInput] = useState("")
   const [consent, setConsent] = useState(false)
   const [error, setError] = useState("")
 
@@ -111,6 +116,16 @@ export function FamilyAccessPage() {
       setError("Necesitamos tu nombre y el del niño, niña o adolescente.")
       return
     }
+    const patientAgeMonths = Number(ageInput.trim())
+    if (
+      !ageInput.trim() ||
+      !Number.isInteger(patientAgeMonths) ||
+      patientAgeMonths < 0 ||
+      patientAgeMonths > 216
+    ) {
+      setError("Indica una edad entre 0 y 216 meses.")
+      return
+    }
     if (form.insurance === "otro" && !form.insuranceOther.trim()) {
       setError("Indica cuál es el seguro del paciente.")
       return
@@ -120,8 +135,9 @@ export function FamilyAccessPage() {
       return
     }
 
-    register({
+    const registration = {
       ...form,
+      patientAgeMonths,
       dni: onlyDigits(form.dni),
       companionName: form.companionName.trim(),
       patientName: form.patientName.trim(),
@@ -130,7 +146,21 @@ export function FamilyAccessPage() {
       district: form.district.trim(),
       insuranceOther: form.insuranceOther.trim(),
       insuranceCode: form.insuranceCode.trim(),
-    })
+    }
+
+    register(registration)
+
+    // El niño registrado pasa a ser el caso activo: sin esto "Mi hijo" y el juego
+    // de Tiny seguirían mostrando al paciente de demostración.
+    if (caseContext?.activePatient) {
+      caseContext.updateChildProfile(caseContext.activePatient.id, {
+        name: registration.patientName,
+        ageMonths: registration.patientAgeMonths,
+        guardian: `${registration.companionName} (${registration.relationship})`,
+        phone: registration.phone,
+      })
+    }
+
     navigate(redirectTo, { replace: true })
   }
 
@@ -141,14 +171,7 @@ export function FamilyAccessPage() {
       <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden bg-background shadow-2xl sm:h-[90vh] sm:max-h-[96vh] sm:rounded-3xl sm:border sm:border-border/80">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-8">
           {/* Marca */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Heartbeat size={22} weight="bold" />
-            </div>
-            <span className="text-lg font-normal text-foreground">
-              Neuro<span className="font-semibold">alianza</span>
-            </span>
-          </div>
+          <BrandMark />
 
           <header className="mt-7 space-y-2">
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">
@@ -227,7 +250,10 @@ export function FamilyAccessPage() {
               </p>
             </form>
           ) : (
-            <form className="mt-6 space-y-4" onSubmit={handleRegister}>
+            /* `noValidate`: la validación vive en `handleRegister` para que todos
+               los errores salgan en el mismo `role="alert"` y sean traducibles.
+               Los atributos `required` se conservan por accesibilidad. */
+            <form className="mt-6 space-y-4" noValidate onSubmit={handleRegister}>
               <Field
                 id="reg-dni"
                 label="DNI del acompañante"
@@ -283,6 +309,23 @@ export function FamilyAccessPage() {
                   required
                   value={form.patientName}
                   onChange={(event) => update("patientName", event.target.value)}
+                />
+              </Field>
+
+              <Field
+                id="reg-age"
+                label="Edad del niño o niña en meses"
+                hint="Con esto ordenamos los hitos, los recursos y el juego de Tiny."
+              >
+                <Input
+                  id="reg-age"
+                  required
+                  inputMode="numeric"
+                  type="number"
+                  min="0"
+                  max="216"
+                  value={ageInput}
+                  onChange={(event) => setAgeInput(event.target.value)}
                 />
               </Field>
 

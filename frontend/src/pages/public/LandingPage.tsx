@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { BRAND_NAME_PARTS } from "@/config/brand"
 
 export function LandingPage() {
   return (
@@ -27,7 +28,8 @@ export function LandingPage() {
             </div>
             <div className="min-w-0">
               <span className="text-lg sm:text-xl font-bold font-heading t-tight text-foreground">
-                Neuro<span className="text-primary">alianza</span>
+                {BRAND_NAME_PARTS.lead}
+                <span className="text-primary">{BRAND_NAME_PARTS.accent}</span>
               </span>
               <span className="hidden sm:inline-block ml-2 text-md font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                 INSN San Borja 2026
@@ -210,7 +212,7 @@ export function LandingPage() {
         <section className="py-16 bg-muted/40 border-y border-border">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
             <h2 className="text-2xl sm:text-3xl font-bold font-heading text-center mb-10 text-foreground">
-              Pilares de la Solución Neuroalianza
+              Pilares de la Solución Tinkuy
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex gap-4 p-5 rounded-2xl bg-card border border-border/80">
@@ -269,7 +271,7 @@ export function LandingPage() {
       <footer className="border-t border-border bg-card py-8 text-center text-md text-muted-foreground">
         <div className="container mx-auto px-4 space-y-2">
           <p className="font-medium text-foreground">
-            Neuroalianza © 2026 — Desarrollado para la Hackatón INSN San Borja (Desafío 04: Neurodesarrollo)
+            Tinkuy © 2026 — Desarrollado para la Hackatón INSN San Borja (Desafío 04: Neurodesarrollo)
           </p>
           <p>
             Arquitectura PWA Mobile-First con React 19, TypeScript, Vite, shadcn/ui y Tailwind CSS.

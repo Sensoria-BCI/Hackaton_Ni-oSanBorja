@@ -12,6 +12,7 @@ import {
   Info,
 } from "@phosphor-icons/react"
 import { Card, CardContent } from "@/components/ui/card"
+import { useOptionalAuth } from "@/context/AuthContext"
 import {
   Sheet,
   SheetContent,
@@ -73,6 +74,7 @@ const PAST_APPOINTMENTS = [
 
 export function AppointmentsTrackingPage() {
   const [selectedAppointment, setSelectedAppointment] = useState<AppointmentDetail | null>(null)
+  const session = useOptionalAuth()?.session ?? null
 
   return (
     <div className="-mx-4 -mt-4 flex flex-col">
@@ -96,7 +98,7 @@ export function AppointmentsTrackingPage() {
             Ruta de Atención
           </p>
           <h1 className="text-3xl font-normal text-white tracking-tight">
-            Mateo Quintanilla
+            {session?.patientName || "Paciente sin registrar"}
           </h1>
           <p className="text-sm font-normal text-white/80">
             Paso 2 de 4 · Revisión por Neuropediatría

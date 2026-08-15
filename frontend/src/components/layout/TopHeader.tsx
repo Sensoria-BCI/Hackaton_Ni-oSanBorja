@@ -2,6 +2,8 @@ import type { ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
 import { CaretLeft, WifiHigh, WifiSlash, ArrowsClockwise } from "@phosphor-icons/react"
 
+import { BRAND_NAME } from "@/config/brand"
+
 export interface TopHeaderProps {
   title?: string
   role?: string
@@ -14,7 +16,7 @@ export interface TopHeaderProps {
 }
 
 export function TopHeader({
-  title = "Neuroalianza",
+  title = BRAND_NAME,
   role = "Red Asistencial",
   connectionStatus = "online",
   showBack = false,

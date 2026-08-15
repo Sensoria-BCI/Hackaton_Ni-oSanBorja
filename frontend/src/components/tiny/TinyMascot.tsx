@@ -1,5 +1,5 @@
 /**
- * Tiny — mascota de Neuroalianza. Ilustración vectorial propia de una bulldog
+ * Tiny — mascota de Tinkuy. Ilustración vectorial propia de una bulldog
  * francesa, dibujada con los tokens del sistema de diseño para que funcione en
  * modo claro y oscuro sin cargar imágenes externas (requisito PWA offline).
  */

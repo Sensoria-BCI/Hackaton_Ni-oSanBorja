@@ -132,7 +132,7 @@ export function AiAssistantModal({ isOpen, onClose }: AiAssistantModalProps) {
             <SheetHeader className="text-left">
               <SheetTitle className="text-2xl">Antes de empezar</SheetTitle>
               <SheetDescription className="leading-6">
-                Este asistente busca información en los recursos revisados de Neuroalianza. No diagnostica ni reemplaza una consulta profesional.
+                Este asistente busca información en los recursos revisados de Tinkuy. No diagnostica ni reemplaza una consulta profesional.
               </SheetDescription>
             </SheetHeader>
 
@@ -160,7 +160,7 @@ export function AiAssistantModal({ isOpen, onClose }: AiAssistantModalProps) {
                   <Sparkles aria-hidden="true" className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-semibold text-foreground">Asistente Neuroalianza</h2>
+                  <h2 className="font-semibold text-foreground">Asistente Tinkuy</h2>
                   <p className="text-sm text-muted-foreground">Información basada en recursos revisados</p>
                 </div>
               </div>

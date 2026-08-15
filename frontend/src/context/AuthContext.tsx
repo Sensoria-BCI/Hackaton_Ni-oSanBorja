@@ -58,6 +58,8 @@ export interface FamilyRegistration {
   dni: string
   companionName: string
   patientName: string
+  /** Edad del niño en meses: el resto de la app organiza todo por edad. */
+  patientAgeMonths: number
   relationship: string
   phone: string
   district: string
@@ -92,6 +94,7 @@ const DEMO_SESSION: FamilySession = {
   dni: DEMO_DNI,
   companionName: "Elena Ramos",
   patientName: "Mateo Jimenez Ramos",
+  patientAgeMonths: 18,
   relationship: "Madre",
   phone: "+51 984 123 456",
   district: "San Juan de Lurigancho",
