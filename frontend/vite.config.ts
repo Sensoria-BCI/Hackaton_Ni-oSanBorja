@@ -16,4 +16,9 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  server: {
+    proxy: {
+      '/api': process.env.NEURO_API_URL ?? 'http://127.0.0.1:8000',
+    },
+  },
 })

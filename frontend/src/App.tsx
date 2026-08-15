@@ -12,6 +12,7 @@ import { NewScreeningPage } from "@/pages/health-worker/NewScreeningPage"
 import { ScreeningResultPage } from "@/pages/health-worker/ScreeningResultPage"
 import { FamilyHomePage } from "@/pages/family/FamilyHomePage"
 import { FamilyRoadmapPage } from "@/pages/family/FamilyRoadmapPage"
+import { ChildProfilePage } from "@/pages/family/ChildProfilePage"
 import { SpecialistDashboard } from "@/pages/specialist/SpecialistDashboard"
 import { CaseDetailPage } from "@/pages/specialist/CaseDetailPage"
 import { ClinicalMetricsPage } from "@/pages/specialist/ClinicalMetricsPage"
@@ -37,6 +38,7 @@ export function AppRoutes() {
 
         {/* Módulos Especializados y Familia */}
         <Route path="familia" element={<FamilyHomePage />} />
+        <Route path="mi-hijo" element={<ChildProfilePage />} />
         <Route path="familia/ruta" element={<FamilyRoadmapPage />} />
         <Route path="familia/citas" element={<AppointmentsTrackingPage />} />
 

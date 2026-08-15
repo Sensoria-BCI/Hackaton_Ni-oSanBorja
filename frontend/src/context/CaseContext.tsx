@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from "react"
+import React, { createContext, useContext, useRef, useState } from "react"
 
 export interface Patient {
   id: string
@@ -33,6 +33,13 @@ export interface ReferralData {
   createdAt: string
 }
 
+export interface ChildProfileUpdate {
+  name: string
+  ageMonths: number
+  guardian: string
+  phone: string
+}
+
 interface CaseContextType {
   patients: Patient[]
   referrals: ReferralData[]
@@ -41,6 +48,7 @@ interface CaseContextType {
   addScreeningResult: (patientData: Partial<Patient>, answers: Record<number, boolean>, risk: "bajo" | "medio" | "alto") => string
   submitReferral: (referral: Omit<ReferralData, "referralCode" | "createdAt">) => string
   updatePatientStatus: (patientId: string, status: Patient["status"], statusLabel: string) => void
+  updateChildProfile: (patientId: string, profile: ChildProfileUpdate) => void
 }
 
 const INITIAL_PATIENTS: Patient[] = [
@@ -97,12 +105,65 @@ const INITIAL_PATIENTS: Patient[] = [
   },
 ]
 
+const CHILD_PROFILE_STORAGE_KEY = "neuroalianza.preview.child-profile"
+const REFERRAL_SEQUENCE_STORAGE_KEY = "neuroalianza.preview.referral-sequence"
+
+interface StoredChildProfile {
+  patientId: string
+  profile: ChildProfileUpdate
+}
+
+function getInitialPatients(): Patient[] {
+  if (typeof window === "undefined") {
+    return INITIAL_PATIENTS
+  }
+
+  try {
+    const storedValue = window.sessionStorage.getItem(CHILD_PROFILE_STORAGE_KEY)
+    if (!storedValue) {
+      return INITIAL_PATIENTS
+    }
+
+    const storedProfile = JSON.parse(storedValue) as StoredChildProfile
+    if (!storedProfile.patientId || !storedProfile.profile) {
+      return INITIAL_PATIENTS
+    }
+
+    return INITIAL_PATIENTS.map((patient) =>
+      patient.id === storedProfile.patientId
+        ? {
+            ...patient,
+            ...storedProfile.profile,
+            ageDisplay: `${storedProfile.profile.ageMonths} meses`,
+          }
+        : patient,
+    )
+  } catch {
+    return INITIAL_PATIENTS
+  }
+}
+
+function getReferralSequence(): number {
+  if (typeof window === "undefined") {
+    return 1000
+  }
+
+  try {
+    const storedValue = Number(window.sessionStorage.getItem(REFERRAL_SEQUENCE_STORAGE_KEY))
+    return Number.isInteger(storedValue) && storedValue >= 1000 ? storedValue : 1000
+  } catch {
+    return 1000
+  }
+}
+
 const CaseContext = createContext<CaseContextType | undefined>(undefined)
 
 export function CaseProvider({ children }: { children: React.ReactNode }) {
-  const [patients, setPatients] = useState<Patient[]>(INITIAL_PATIENTS)
+  const initialPatients = getInitialPatients()
+  const [patients, setPatients] = useState<Patient[]>(initialPatients)
   const [referrals, setReferrals] = useState<ReferralData[]>([])
-  const [activePatient, setActivePatient] = useState<Patient | null>(INITIAL_PATIENTS[0])
+  const [activePatient, setActivePatient] = useState<Patient | null>(initialPatients[0])
+  const referralSequence = useRef(getReferralSequence())
 
   const addScreeningResult = (
     patientData: Partial<Patient>,
@@ -137,7 +198,12 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   }
 
   const submitReferral = (referral: Omit<ReferralData, "referralCode" | "createdAt">) => {
-    const code = `REF-2026-${Math.floor(1000 + Math.random() * 9000)}`
+    const code = `REF-2026-${referralSequence.current++}`
+    try {
+      window.sessionStorage.setItem(REFERRAL_SEQUENCE_STORAGE_KEY, String(referralSequence.current))
+    } catch {
+      // El código seguirá siendo único mientras este proveedor permanezca montado.
+    }
     const newReferral: ReferralData = {
       ...referral,
       referralCode: code,
@@ -155,6 +221,30 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     )
   }
 
+  const updateChildProfile = (patientId: string, profile: ChildProfileUpdate) => {
+    const ageDisplay = `${profile.ageMonths} meses`
+    const updatePatient = (patient: Patient) =>
+      patient.id === patientId
+        ? {
+            ...patient,
+            ...profile,
+            ageDisplay,
+            lastUpdate: "Información actualizada",
+          }
+        : patient
+
+    setPatients((prev) => prev.map(updatePatient))
+    setActivePatient((prev) => (prev ? updatePatient(prev) : prev))
+    try {
+      window.sessionStorage.setItem(
+        CHILD_PROFILE_STORAGE_KEY,
+        JSON.stringify({ patientId, profile } satisfies StoredChildProfile),
+      )
+    } catch {
+      // La vista previa conserva los cambios mientras el proveedor siga montado.
+    }
+  }
+
   return (
     <CaseContext.Provider
       value={{
@@ -165,6 +255,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
         addScreeningResult,
         submitReferral,
         updatePatientStatus,
+        updateChildProfile,
       }}
     >
       {children}
@@ -178,4 +269,8 @@ export function useCase() {
     throw new Error("useCase must be used within a CaseProvider")
   }
   return context
+}
+
+export function useOptionalCase() {
+  return useContext(CaseContext)
 }

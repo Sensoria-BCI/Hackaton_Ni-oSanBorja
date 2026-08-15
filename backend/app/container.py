@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from app.adapters.local_knowledge_base import FileSystemKnowledgeBase
 from app.adapters.memory.clock import SimulatedClock, SystemClock
 from app.adapters.memory.event_bus import InMemoryEventBus
 from app.adapters.memory.file_storage import InMemoryFileStorage
@@ -15,10 +18,13 @@ from app.adapters.memory.repositories import (
     InMemoryUsuarioRepository,
 )
 from app.adapters.memory.unit_of_work import InMemoryUnitOfWork
+from app.adapters.ollama_client import OllamaAssistantChatClient
 from app.config import Settings, get_settings
+from app.ports.assistant_chat import AssistantChatClient
 from app.ports.clock import Clock
 from app.ports.event_bus import EventBus
 from app.ports.file_storage import FileStorage
+from app.ports.knowledge_base import KnowledgeBase
 from app.ports.notifier import Notifier
 from app.ports.repositories import (
     CasoRepository,
@@ -53,10 +59,21 @@ class Container:
         # 4. File Storage
         self.file_storage: FileStorage = InMemoryFileStorage()
 
-        # 5. Unit of Work
+        # 5. Family assistant infrastructure
+        project_root = Path(__file__).resolve().parents[1]
+        knowledge_base_path = Path(self.settings.KNOWLEDGE_BASE_PATH)
+        if not knowledge_base_path.is_absolute():
+            knowledge_base_path = project_root / knowledge_base_path
+        self.knowledge_base: KnowledgeBase = FileSystemKnowledgeBase(knowledge_base_path)
+        self.assistant_chat: AssistantChatClient = OllamaAssistantChatClient(
+            base_url=self.settings.OLLAMA_URL,
+            timeout_seconds=self.settings.OLLAMA_TIMEOUT_SECONDS,
+        )
+
+        # 6. Unit of Work
         self.unit_of_work: UnitOfWork = InMemoryUnitOfWork()
 
-        # 6. Repositories
+        # 7. Repositories
         self.paciente_repo: PacienteRepository = InMemoryPacienteRepository()
         self.caso_repo: CasoRepository = InMemoryCasoRepository()
         self.cita_repo: CitaRepository = InMemoryCitaRepository()

@@ -25,6 +25,8 @@ Para una comprensión técnica exhaustiva del sistema, consulta los documentos e
 
 ## ⚡ 1. Características Principales del Backend
 
+> Para activar el asistente familiar con Ollama y la base RAG local, sigue [ASSISTANT_LOCAL.md](ASSISTANT_LOCAL.md). El corpus debe configurarse mediante `NEURO_KNOWLEDGE_BASE_PATH`.
+
 * **Arquitectura Hexagonal (Puertos y Adaptadores):** Núcleo de dominio puro en Python (`stdlib`), sin dependencias de frameworks ni bases de datos en la lógica de negocio.
 * **Arranque Inmediato sin Dependencias Externas:** Adaptadores en memoria de alto rendimiento para desarrollo y demostración en vivo con cero configuración.
 * **Trazabilidad Inmutable (Timeline Append-Only):** Cada transición de estado se audita con actor, fecha y motivo; las métricas institucionales se calculan directamente del historial.

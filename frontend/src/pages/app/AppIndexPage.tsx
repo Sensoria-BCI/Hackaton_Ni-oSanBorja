@@ -4,7 +4,7 @@ import {
   Translate,
   Check,
   CaretRight,
-  Plus,
+  Baby,
   ArrowsClockwise,
   ListBullets,
   UsersThree,
@@ -109,13 +109,13 @@ export function AppIndexPage() {
 
         {/* Fila de 4 Acciones Rápidas Circulares Minimalistas */}
         <div className="grid grid-cols-4 gap-3 pt-2 relative z-10 max-w-sm mx-auto">
-          {/* Acción 1: Tamizaje */}
-          <Link to="/app/salud" className="flex flex-col items-center gap-2 group">
+          {/* Acción 1: Mi hijo */}
+          <Link to="/app/mi-hijo" className="flex flex-col items-center gap-2 group">
             <div className="w-14 h-14 rounded-full bg-white/20 hover:bg-white/25 active:scale-95 backdrop-blur-md flex items-center justify-center text-white border border-white/25 transition-all shadow-sm">
-              <Plus size={24} weight="bold" />
+              <Baby size={24} weight="bold" />
             </div>
             <span className="text-sm font-normal text-white/90 text-center leading-tight">
-              Tamizaje
+              Mi hijo
             </span>
           </Link>
 

@@ -48,6 +48,13 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     LOG_FORMAT: Literal["json", "text"] = "json"
 
+    # Family assistant
+    KNOWLEDGE_BASE_PATH: str = "knowledge_base"
+    OLLAMA_URL: str = "http://127.0.0.1:11434"
+    OLLAMA_MODEL: str = "qwen3:8b"
+    OLLAMA_TIMEOUT_SECONDS: float = 25.0
+    ASSISTANT_MAX_SOURCES: int = 4
+
     @model_validator(mode="after")
     def validate_adapter_compatibility(self) -> Settings:
         """Validates that adapter selections match the target operational mode."""
@@ -64,6 +71,9 @@ class Settings(BaseSettings):
             if self.FILE_STORAGE == "memory":
                 msg = "El almacenamiento memoria (NEURO_FILE_STORAGE=memory) no esta permitido."
                 raise ValueError(msg)
+        if self.ASSISTANT_MAX_SOURCES < 1:
+            msg = "ASSISTANT_MAX_SOURCES debe ser mayor o igual a 1."
+            raise ValueError(msg)
         return self
 
 
