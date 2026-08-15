@@ -171,7 +171,7 @@ export function BottomNavBar({
                 type="button"
                 data-testid="nav-center-action"
                 onClick={handleCenterClick}
-                aria-label="Ver o editar la información de mi hijo"
+                aria-label="Jugar con Tiny y revisar el desarrollo de mi hijo"
                 className="group relative flex items-center justify-center w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 hover:bg-primary/90 active:scale-95 transition-transform duration-150 ring-4 ring-background border border-primary-foreground/20"
               >
                 <Plus

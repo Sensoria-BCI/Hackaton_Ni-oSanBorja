@@ -23,6 +23,8 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet"
+import { TinyCoinsBadge } from "@/components/tiny/TinyCoinsBadge"
+import { useOptionalTinyProgress } from "@/context/TinyProgressContext"
 
 // Idiomas disponibles en la red de salud
 const LANGUAGES = [
@@ -62,6 +64,7 @@ export function AppIndexPage() {
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false)
   const [isAppointmentSheetOpen, setIsAppointmentSheetOpen] = useState(false)
   const [selectedLanguage, setSelectedLanguage] = useState("es")
+  const tinyProgress = useOptionalTinyProgress()
 
   return (
     <div className="-mx-4 -mt-4 flex flex-col">
@@ -86,15 +89,20 @@ export function AppIndexPage() {
             </span>
           </Link>
 
-          {/* Botón de Idioma (Limpio y translúcido) */}
-          <button
-            type="button"
-            onClick={() => setIsLanguageSheetOpen(true)}
-            className="w-10 h-10 flex items-center justify-center text-white/80 hover:text-white active:scale-95 transition-transform"
-            aria-label="Seleccionar idioma"
-          >
-            <Translate size={22} weight="regular" />
-          </button>
+          <div className="flex items-center gap-2">
+            {/* NeuroCoins acumuladas en el juego del desarrollo */}
+            <TinyCoinsBadge coins={tinyProgress?.neuroCoins ?? 0} variant="contrast" />
+
+            {/* Botón de Idioma (Limpio y translúcido) */}
+            <button
+              type="button"
+              onClick={() => setIsLanguageSheetOpen(true)}
+              className="w-10 h-10 flex items-center justify-center text-white/80 hover:text-white active:scale-95 transition-transform"
+              aria-label="Seleccionar idioma"
+            >
+              <Translate size={22} weight="regular" />
+            </button>
+          </div>
         </div>
 
         {/* Sección Central Destacada del Hero */}

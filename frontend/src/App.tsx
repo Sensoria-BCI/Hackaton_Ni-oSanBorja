@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { CaseProvider } from "@/context/CaseContext"
+import { TinyProgressProvider } from "@/context/TinyProgressContext"
 import { LandingPage } from "@/pages/public/LandingPage"
 import { NotFoundPage } from "@/pages/public/NotFoundPage"
 import { MobileAppLayout } from "@/components/layout/MobileAppLayout"
@@ -65,7 +66,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <CaseProvider>
-        <AppRoutes />
+        <TinyProgressProvider>
+          <AppRoutes />
+        </TinyProgressProvider>
       </CaseProvider>
     </BrowserRouter>
   )

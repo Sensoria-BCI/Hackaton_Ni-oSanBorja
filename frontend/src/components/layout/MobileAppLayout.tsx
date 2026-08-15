@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom"
 import { BottomNavBar } from "./BottomNavBar"
 import type { BottomNavBarProps } from "./BottomNavBar"
 import { AiAssistantModal } from "@/components/ai/AiAssistantModal"
+import { TinyDevelopmentGame } from "@/components/tiny/TinyDevelopmentGame"
 
 export interface MobileAppLayoutProps {
   /** Ranura opcional de encabezado personalizado */
@@ -52,6 +53,7 @@ export function MobileAppLayout({
   containerClassName = "",
 }: MobileAppLayoutProps) {
   const [isAiModalOpen, setIsAiModalOpen] = useState(false)
+  const [isTinyGameOpen, setIsTinyGameOpen] = useState(false)
 
   return (
     <div
@@ -104,6 +106,7 @@ export function MobileAppLayout({
             {bottomSlot || (
               <BottomNavBar
                 onAiClick={() => setIsAiModalOpen(true)}
+                onCenterAction={() => setIsTinyGameOpen(true)}
                 {...bottomNavProps}
               />
             )}
@@ -122,6 +125,13 @@ export function MobileAppLayout({
           isOpen={isAiModalOpen}
           onClose={() => setIsAiModalOpen(false)}
         />
+
+        {/* Juego del desarrollo con Tiny (botón central +) */}
+        <TinyDevelopmentGame
+          isOpen={isTinyGameOpen}
+          onClose={() => setIsTinyGameOpen(false)}
+        />
+
       </div>
     </div>
   )
