@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import type { ButtonHTMLAttributes, ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { ArrowRight, Check, Hospital, Sparkles, X } from "lucide-react"
@@ -101,6 +101,17 @@ function SemaforoLights({ level }: { level: SemaforoLevel }) {
 }
 
 export function TinyDevelopmentGame({ isOpen, onClose }: TinyDevelopmentGameProps) {
+  // La sesión se monta solo mientras el juego está abierto. Así cada partida
+  // empieza limpia sin necesidad de reiniciar el estado a mano: un tamizaje
+  // nunca debe arrastrar las respuestas del anterior.
+  if (!isOpen) {
+    return null
+  }
+
+  return <TinyGameSession onClose={onClose} />
+}
+
+function TinyGameSession({ onClose }: { onClose: () => void }) {
   const caseContext = useOptionalCase()
   const tinyProgress = useOptionalTinyProgress()
 
@@ -113,26 +124,12 @@ export function TinyDevelopmentGame({ isOpen, onClose }: TinyDevelopmentGameProp
     ? findStageForAge(caseContext.activePatient.ageMonths)
     : null
 
-  // Cada apertura reinicia la partida: el tamizaje no debe arrastrar respuestas.
-  useEffect(() => {
-    if (isOpen) {
-      setScreen("intro")
-      setStage(null)
-      setAnswers({})
-      setCardIndex(0)
-    }
-  }, [isOpen])
-
   const deck: TinyDeck | null = useMemo(() => (stage ? buildDeck(stage) : null), [stage])
 
   const liveResult = useMemo(
     () => (deck ? evaluateDeck(deck, answers) : null),
     [deck, answers],
   )
-
-  if (!isOpen) {
-    return null
-  }
 
   const currentCard = deck?.cards[cardIndex] ?? null
   const totalCards = deck?.cards.length ?? 0

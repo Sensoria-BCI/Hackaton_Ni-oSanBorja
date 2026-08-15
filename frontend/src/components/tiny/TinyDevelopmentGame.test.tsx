@@ -88,7 +88,9 @@ describe("TinyDevelopmentGame", () => {
     answerEveryCard({ milestonesAchieved: true, alertsObserved: false })
 
     expect(screen.getByTestId("tiny-result")).toHaveAttribute("data-level", "verde")
-    expect(screen.getByText(/dentro de lo esperado/)).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { name: "Su desarrollo va dentro de lo esperado" }),
+    ).toBeInTheDocument()
   })
 
   it("entrega semáforo rojo y muestra las señales de alto riesgo cuando se marca una alerta", () => {
