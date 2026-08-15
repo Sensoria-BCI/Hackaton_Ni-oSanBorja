@@ -14,20 +14,22 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { BRAND_NAME_PARTS } from "@/config/brand"
 
 export function LandingPage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20 selection:text-primary">
       {/* 1. Header de Navegación Responsive */}
       <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/85 backdrop-blur-md">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-primary to-primary/80 flex items-center justify-center text-primary-foreground shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
+            <div className="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-tr from-primary to-primary/80 flex items-center justify-center text-primary-foreground shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
               <Activity className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-xl font-bold font-heading t-tight text-foreground">
-                Neuro<span className="text-primary">alianza</span>
+            <div className="min-w-0">
+              <span className="text-lg sm:text-xl font-bold font-heading t-tight text-foreground">
+                {BRAND_NAME_PARTS.lead}
+                <span className="text-primary">{BRAND_NAME_PARTS.accent}</span>
               </span>
               <span className="hidden sm:inline-block ml-2 text-md font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                 INSN San Borja 2026
@@ -35,7 +37,7 @@ export function LandingPage() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link to="/app/demo">
               <Button variant="ghost" size="sm" className="hidden sm:inline-flex gap-1.5 font-medium">
                 <Sparkles className="w-4 h-4 text-primary" />
@@ -43,9 +45,12 @@ export function LandingPage() {
               </Button>
             </Link>
             <Link to="/app">
-              <Button className="gap-2 font-semibold shadow-md shadow-primary/25 min-h-10 px-5">
-                <span>Abrir Aplicación</span>
-                <ArrowRight className="w-4 h-4" />
+              {/* Debajo de 360px el rótulo completo no cabe junto a la marca, así
+                  que se acorta en vez de desbordar la página. */}
+              <Button className="gap-2 font-semibold shadow-md shadow-primary/25 min-h-10 px-4 sm:px-5">
+                <span className="hidden xs:inline">Abrir Aplicación</span>
+                <span className="xs:hidden">Abrir</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </Button>
             </Link>
           </div>
@@ -207,7 +212,7 @@ export function LandingPage() {
         <section className="py-16 bg-muted/40 border-y border-border">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
             <h2 className="text-2xl sm:text-3xl font-bold font-heading text-center mb-10 text-foreground">
-              Pilares de la Solución Neuroalianza
+              Pilares de la Solución Tinkuy
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex gap-4 p-5 rounded-2xl bg-card border border-border/80">
@@ -266,7 +271,7 @@ export function LandingPage() {
       <footer className="border-t border-border bg-card py-8 text-center text-md text-muted-foreground">
         <div className="container mx-auto px-4 space-y-2">
           <p className="font-medium text-foreground">
-            Neuroalianza © 2026 — Desarrollado para la Hackatón INSN San Borja (Desafío 04: Neurodesarrollo)
+            Tinkuy © 2026 — Desarrollado para la Hackatón INSN San Borja (Desafío 04: Neurodesarrollo)
           </p>
           <p>
             Arquitectura PWA Mobile-First con React 19, TypeScript, Vite, shadcn/ui y Tailwind CSS.

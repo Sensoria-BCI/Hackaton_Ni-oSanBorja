@@ -9,34 +9,40 @@ import {
   PhoneCall,
   SignOut,
   CaretRight,
-  Check,
   ShieldCheck,
 } from "@phosphor-icons/react"
+import { useNavigate } from "react-router-dom"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet"
-
-// Idiomas disponibles
-const LANGUAGES = [
-  { id: "es", name: "Español", native: "Español (Perú)" },
-  { id: "qu-ch", name: "Quechua Chanka", native: "Runasimi (Ayacucho / Apurímac)" },
-  { id: "qu-cz", name: "Quechua Cusco", native: "Qhichwa (Cusco / Collao)" },
-  { id: "ay", name: "Aymara", native: "Aymar aru (Puno / Altiplano)" },
-  { id: "en", name: "English", native: "English (US)" },
-]
+import { useOptionalAuth } from "@/context/AuthContext"
+import { LanguageSheet } from "@/components/layout/LanguageSheet"
+import { useOptionalLanguage } from "@/i18n/LanguageContext"
+import { LANGUAGES } from "@/i18n/strings"
+import { useOptionalCase } from "@/context/CaseContext"
+import { BRAND_NAME } from "@/config/brand"
 
 export function UserProfilePage() {
   const [offlineSync, setOfflineSync] = useState(true)
   const [notifications, setNotifications] = useState(true)
-  const [selectedLanguage, setSelectedLanguage] = useState("es")
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false)
+  const auth = useOptionalAuth()
+  const navigate = useNavigate()
+  const { lang, t } = useOptionalLanguage()
+  const caseContext = useOptionalCase()
 
-  const currentLang = LANGUAGES.find((l) => l.id === selectedLanguage)?.name || "Español"
+  const session = auth?.session ?? null
+  const currentLang = LANGUAGES.find((option) => option.id === lang)?.name || "Español"
+
+  // La edad se captura en el registro y luego se puede editar en "Mi hijo",
+  // que es la fuente viva; la sesión guarda el valor inicial.
+  const childAge =
+    caseContext?.activePatient?.ageDisplay ??
+    (session ? `${session.patientAgeMonths} meses` : "Edad sin registrar")
+  const childFirstName = session?.patientName?.split(" ")[0] ?? ""
+
+  const handleSignOut = () => {
+    auth?.signOut()
+    navigate("/acceso", { replace: true })
+  }
 
   return (
     <div className="-mx-4 -mt-4 flex flex-col">
@@ -60,10 +66,12 @@ export function UserProfilePage() {
           </div>
           <div className="space-y-1">
             <h1 className="text-3xl font-normal text-white tracking-tight">
-              Giovanny Jimenez
+              {session?.companionName || t("homeGuest")}
             </h1>
             <p className="text-sm font-normal text-white/85">
-              Padre de Mateo · 18 meses
+              {session?.patientName
+                ? `${session.relationship} ${t("profileCaregiverOf")} ${childFirstName} · ${childAge}`
+                : t("profileNoPatient")}
             </p>
           </div>
         </div>
@@ -74,7 +82,7 @@ export function UserProfilePage() {
         {/* Sección: Paciente Asociado */}
         <section className="space-y-2.5">
           <h2 className="text-base font-semibold text-foreground">
-            Paciente Asociado
+            {t("profilePatientSection")}
           </h2>
 
           <Card className="bg-card border border-border/80 shadow-none rounded-2xl">
@@ -86,10 +94,13 @@ export function UserProfilePage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      Mateo Quintanilla
+                      {session?.patientName || t("profileNoPatient")}
                     </h3>
                     <p className="text-sm font-normal text-muted-foreground">
-                      DNI 78349201 · 18 meses
+                      {childAge}
+                      {session?.insuranceLabel
+                        ? ` · ${t("profileInsurance")}: ${session.insuranceLabel}`
+                        : ""}
                     </p>
                   </div>
                 </div>
@@ -222,6 +233,7 @@ export function UserProfilePage() {
         <section className="pt-2">
           <button
             type="button"
+            onClick={handleSignOut}
             className="w-full h-12 rounded-2xl bg-card border border-border/80 text-destructive text-sm font-medium flex items-center justify-center gap-2 hover:bg-destructive/5 active:scale-[0.99] transition-all"
           >
             <SignOut size={18} />
@@ -229,67 +241,13 @@ export function UserProfilePage() {
           </button>
           <div className="flex items-center justify-center gap-1.5 pt-4 text-sm text-muted-foreground">
             <ShieldCheck size={16} />
-            <span>Neuroalianza v1.0 · Datos protegidos por Ley 29733</span>
+            <span>{BRAND_NAME} v1.0 · Datos protegidos por Ley 29733</span>
           </div>
         </section>
       </div>
 
       {/* 3. Bottom Sheet de Selección de Idioma */}
-      <Sheet open={isLanguageSheetOpen} onOpenChange={setIsLanguageSheetOpen}>
-        <SheetContent
-          side="bottom"
-          className="pb-8 pt-4 space-y-4 animate-in slide-in-from-bottom duration-300 ease-out"
-        >
-          {/* Barra de agarre superior */}
-          <div className="w-12 h-1 bg-muted-foreground/30 rounded-full mx-auto" />
-
-          <SheetHeader className="text-left space-y-1">
-            <SheetTitle className="text-base font-semibold text-foreground">
-              Seleccionar Idioma
-            </SheetTitle>
-            <SheetDescription className="text-sm font-normal text-muted-foreground">
-              Elige el idioma preferido para la atención y contenidos de la aplicación.
-            </SheetDescription>
-          </SheetHeader>
-
-          {/* Lista de Idiomas */}
-          <div className="space-y-2 pt-1">
-            {LANGUAGES.map((lang, index) => {
-              const isSelected = selectedLanguage === lang.id
-
-              return (
-                <button
-                  key={lang.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedLanguage(lang.id)
-                    setIsLanguageSheetOpen(false)
-                  }}
-                  style={{ animationDelay: `${index * 40}ms` }}
-                  className={`w-full p-3.5 rounded-2xl flex items-center justify-between transition-all active:scale-[0.99] animate-in fade-in slide-in-from-bottom-2 duration-300 ${isSelected
-                    ? "bg-primary/10 text-primary border border-primary/25 shadow-sm"
-                    : "hover:bg-muted text-foreground border border-border/50"
-                    }`}
-                >
-                  <div className="text-left">
-                    <p className={`text-base ${isSelected ? "font-semibold text-primary" : "font-medium text-foreground"}`}>
-                      {lang.name}
-                    </p>
-                    <p className="text-sm font-normal text-muted-foreground">
-                      {lang.native}
-                    </p>
-                  </div>
-                  {isSelected && (
-                    <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                      <Check size={14} weight="bold" />
-                    </div>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </SheetContent>
-      </Sheet>
+      <LanguageSheet open={isLanguageSheetOpen} onOpenChange={setIsLanguageSheetOpen} />
     </div>
   )
 }

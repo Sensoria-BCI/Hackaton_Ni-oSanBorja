@@ -168,7 +168,7 @@ export function ScreeningResultPage() {
                 </label>
                 <select
                   value={priority}
-                  onChange={(e) => setPriority(e.target.value as any)}
+                  onChange={(e) => setPriority(e.target.value as typeof priority)}
                   className="w-full h-11 px-3 rounded-xl border border-border bg-card text-foreground text-sm font-normal focus:outline-none focus:ring-2 focus:ring-zinc-900"
                 >
                   <option value="alta">Alta (Tele-Interconsulta)</option>

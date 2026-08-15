@@ -36,6 +36,7 @@ interface ResourceItem {
   description: string
   summaryPoints: string[]
   isOfflineAvailable?: boolean
+  videoUrl?: string
 }
 
 const AGE_OPTIONS = [
@@ -112,22 +113,23 @@ const RESOURCES: ResourceItem[] = [
   },
   {
     id: "4",
-    title: "Video: Detección oportuna de contacto visual y sonrisa social",
+    title: "Video: Hitos de desarrollo a los 3 meses",
     category: "videos",
     categoryLabel: "Video Demostrativo",
-    ageRange: "16 - 30 meses",
+    ageRange: "3 meses",
     readTime: "4:30 min video",
     rating: "4.99",
     ratingsCount: 310,
-    location: "Capacitación Telesalud · INSN-SB",
+    location: "Sesame Workshop · Fuente institucional",
     image: "https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=800&q=80",
-    description: "Video explicativo paso a paso sobre cómo evaluar la respuesta al nombre, la atención conjunta y el juego recíproco.",
+    description: "Video institucional sobre hitos tempranos, exploración de las manos y juego con sonajas.",
     summaryPoints: [
-      "Prueba de llamada por su nombre a 1 metro sin estimulación táctil.",
-      "Observación de señalamiento para compartir interés en juguetes.",
-      "Identificación de respuestas comunicativas espontáneas.",
+      "Exploración de las manos y coordinación inicial.",
+      "Juego con sonidos sencillos, como una sonaja.",
+      "Acompañamiento familiar mediante juego compartido.",
     ],
     isOfflineAvailable: false,
+    videoUrl: "https://www.youtube-nocookie.com/embed/q0i4kjB8KhU",
   },
 ]
 
@@ -149,6 +151,17 @@ export function ResourcesPage() {
     setSelectedAge("todos")
     setSelectedType("todos")
     setOnlyOffline(false)
+  }
+
+  const downloadSelectedResource = () => {
+    if (!selectedResource) return
+    const text = [selectedResource.title, selectedResource.location, "", selectedResource.description, "", ...selectedResource.summaryPoints].join("\n")
+    const downloadUrl = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }))
+    const link = document.createElement("a")
+    link.href = downloadUrl
+    link.download = `${selectedResource.id}-ficha-neuroalianza.txt`
+    link.click()
+    URL.revokeObjectURL(downloadUrl)
   }
 
   const activeFiltersCount =
@@ -567,6 +580,16 @@ export function ResourcesPage() {
               </SheetHeader>
 
               {/* Puntos clave */}
+              {selectedResource.videoUrl && navigator.onLine && (
+                <div className="aspect-video overflow-hidden rounded-2xl bg-muted">
+                  <iframe className="h-full w-full" src={selectedResource.videoUrl} title={selectedResource.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+                </div>
+              )}
+              {selectedResource.videoUrl && !navigator.onLine && (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                  El video no está disponible sin conexión. Guarda la ficha para conservar las recomendaciones.
+                </div>
+              )}
               <div className="space-y-2 pt-1">
                 <p className="text-sm font-semibold text-foreground">
                   Puntos Clave para la Familia
@@ -594,7 +617,7 @@ export function ResourcesPage() {
               <div className="pt-2">
                 <button
                   type="button"
-                  onClick={() => setSelectedResource(null)}
+                  onClick={downloadSelectedResource}
                   className="w-full h-12 rounded-2xl bg-primary text-primary-foreground text-sm font-semibold flex items-center justify-center gap-2 hover:bg-primary/90 active:scale-[0.99] transition-all shadow-sm"
                 >
                   <DownloadSimple size={18} weight="bold" />

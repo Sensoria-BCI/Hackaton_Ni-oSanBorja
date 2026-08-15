@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from app.config import Settings
 from app.container import Container, get_container
+from app.ports.assistant_chat import AssistantChatClient
 from app.ports.clock import Clock
 from app.ports.event_bus import EventBus
 from app.ports.file_storage import FileStorage
+from app.ports.knowledge_base import KnowledgeBase
 from app.ports.notifier import Notifier
 from app.ports.repositories import (
     CasoRepository,
@@ -47,6 +49,16 @@ def get_notifier_dep() -> Notifier:
 def get_file_storage_dep() -> FileStorage:
     """Returns FileStorage port instance."""
     return get_container().file_storage
+
+
+def get_knowledge_base_dep() -> KnowledgeBase:
+    """Returns KnowledgeBase port instance."""
+    return get_container().knowledge_base
+
+
+def get_assistant_chat_dep() -> AssistantChatClient:
+    """Returns AssistantChatClient port instance."""
+    return get_container().assistant_chat
 
 
 def get_unit_of_work_dep() -> UnitOfWork:

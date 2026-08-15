@@ -1,5 +1,10 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { CaseProvider } from "@/context/CaseContext"
+import { TinyProgressProvider } from "@/context/TinyProgressContext"
+import { AuthProvider } from "@/context/AuthContext"
+import { LanguageProvider } from "@/i18n/LanguageContext"
+import { RequireFamilySession } from "@/components/auth/RequireFamilySession"
+import { FamilyAccessPage } from "@/pages/auth/FamilyAccessPage"
 import { LandingPage } from "@/pages/public/LandingPage"
 import { NotFoundPage } from "@/pages/public/NotFoundPage"
 import { MobileAppLayout } from "@/components/layout/MobileAppLayout"
@@ -12,6 +17,7 @@ import { NewScreeningPage } from "@/pages/health-worker/NewScreeningPage"
 import { ScreeningResultPage } from "@/pages/health-worker/ScreeningResultPage"
 import { FamilyHomePage } from "@/pages/family/FamilyHomePage"
 import { FamilyRoadmapPage } from "@/pages/family/FamilyRoadmapPage"
+import { ChildProfilePage } from "@/pages/family/ChildProfilePage"
 import { SpecialistDashboard } from "@/pages/specialist/SpecialistDashboard"
 import { CaseDetailPage } from "@/pages/specialist/CaseDetailPage"
 import { ClinicalMetricsPage } from "@/pages/specialist/ClinicalMetricsPage"
@@ -23,8 +29,18 @@ export function AppRoutes() {
       {/* 1. Ruta Principal: Landing Page Responsiva (Desktop + Móvil) */}
       <Route path="/" element={<LandingPage />} />
 
-      {/* 2. Ruta de Aplicación: Layout Modular PWA Mobile-First */}
-      <Route path="/app" element={<MobileAppLayout />}>
+      {/* 2. Acceso familiar: ingreso y registro antes de entrar a la aplicación */}
+      <Route path="/acceso" element={<FamilyAccessPage />} />
+
+      {/* 3. Ruta de Aplicación: Layout Modular PWA Mobile-First */}
+      <Route
+        path="/app"
+        element={
+          <RequireFamilySession>
+            <MobileAppLayout />
+          </RequireFamilySession>
+        }
+      >
         {/* Rutas Principales de la Barra Inferior (Diseño PWA) */}
         <Route index element={<AppIndexPage />} />
         <Route path="recursos" element={<ResourcesPage />} />
@@ -37,6 +53,7 @@ export function AppRoutes() {
 
         {/* Módulos Especializados y Familia */}
         <Route path="familia" element={<FamilyHomePage />} />
+        <Route path="mi-hijo" element={<ChildProfilePage />} />
         <Route path="familia/ruta" element={<FamilyRoadmapPage />} />
         <Route path="familia/citas" element={<AppointmentsTrackingPage />} />
 
@@ -53,7 +70,7 @@ export function AppRoutes() {
         <Route path="home" element={<AppIndexPage />} />
       </Route>
 
-      {/* 3. Ruta Fallback 404 */}
+      {/* 4. Ruta Fallback 404 */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
@@ -62,9 +79,15 @@ export function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <CaseProvider>
-        <AppRoutes />
-      </CaseProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <CaseProvider>
+            <TinyProgressProvider>
+              <AppRoutes />
+            </TinyProgressProvider>
+          </CaseProvider>
+        </AuthProvider>
+      </LanguageProvider>
     </BrowserRouter>
   )
 }

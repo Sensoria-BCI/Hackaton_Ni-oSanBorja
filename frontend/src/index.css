@@ -32,6 +32,22 @@
     --ring: 222.2 47.4% 11.2%;
 
     --radius: 0.875rem;
+
+    /* Tiny: mascota del juego de vigilancia del desarrollo */
+    --tiny-fur: 25 60% 93%;
+    --tiny-fur-shade: 22 45% 84%;
+    --tiny-ink: 222.2 47.4% 11.2%;
+    --tiny-snout: 20 32% 32%;
+    --tiny-mat: 214.3 31.8% 93%;
+
+    /* Semáforo del tamizaje del desarrollo (Libreta CRED MINSA) */
+    --semaforo-verde: 142 69% 36%;
+    --semaforo-amarillo: 38 92% 45%;
+    --semaforo-rojo: 0 84.2% 55%;
+
+    /* NeuroCoins: recompensa de avance familiar */
+    --neurocoin: 41 96% 45%;
+    --neurocoin-shade: 32 90% 38%;
   }
 
   .dark {
@@ -62,12 +78,30 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 217.2 91.2% 59.8%;
+
+    /* Tiny en modo oscuro: pelaje algo más apagado, tinta clara */
+    --tiny-fur: 25 42% 88%;
+    --tiny-fur-shade: 22 30% 74%;
+    --tiny-ink: 224 71% 8%;
+    --tiny-snout: 20 28% 26%;
+    --tiny-mat: 217.2 32.6% 28%;
+
+    --semaforo-verde: 142 62% 48%;
+    --semaforo-amarillo: 38 90% 58%;
+    --semaforo-rojo: 0 74% 62%;
+
+    --neurocoin: 41 92% 58%;
+    --neurocoin-shade: 32 86% 50%;
   }
 }
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+
+  /* Teléfonos angostos (360px y menos) siguen siendo comunes en el primer nivel
+     de atención: sin este punto de corte el encabezado desborda la página. */
+  --breakpoint-xs: 24rem;
 
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -96,6 +130,19 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+
+  --color-tiny-fur: hsl(var(--tiny-fur));
+  --color-tiny-fur-shade: hsl(var(--tiny-fur-shade));
+  --color-tiny-ink: hsl(var(--tiny-ink));
+  --color-tiny-snout: hsl(var(--tiny-snout));
+  --color-tiny-mat: hsl(var(--tiny-mat));
+
+  --color-semaforo-verde: hsl(var(--semaforo-verde));
+  --color-semaforo-amarillo: hsl(var(--semaforo-amarillo));
+  --color-semaforo-rojo: hsl(var(--semaforo-rojo));
+
+  --color-neurocoin: hsl(var(--neurocoin));
+  --color-neurocoin-shade: hsl(var(--neurocoin-shade));
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -179,4 +226,58 @@
 
 [data-state="closed"].sheet-overlay {
   animation: overlayFadeOut 0.2s ease-in forwards !important;
+}
+
+/* Animaciones de Tiny (juego de vigilancia del desarrollo) */
+@keyframes tinyIdle {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+}
+
+@keyframes tinyPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(12px);
+  }
+  60% {
+    transform: scale(1.03) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes coinPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+.tiny-idle {
+  animation: tinyIdle 3s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+.tiny-pop {
+  animation: tinyPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.coin-pulse {
+  animation: coinPulse 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tiny-idle,
+  .tiny-pop,
+  .coin-pulse {
+    animation: none;
+  }
 }

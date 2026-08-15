@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react"
 import { describe, it, expect, vi } from "vitest"
-import { MemoryRouter } from "react-router-dom"
+import { MemoryRouter, Route, Routes } from "react-router-dom"
 import { BottomNavBar } from "./BottomNavBar"
 import { House } from "@phosphor-icons/react"
 
@@ -60,5 +60,19 @@ describe("BottomNavBar Component", () => {
     const recursosButton = screen.getByTestId("nav-item-recursos")
     fireEvent.click(recursosButton)
     expect(onTabChangeMock).toHaveBeenCalledWith("recursos")
+  })
+
+  it("lleva el botón central al perfil del hijo", () => {
+    render(
+      <MemoryRouter initialEntries={["/app"]}>
+        <Routes>
+          <Route path="/app" element={<BottomNavBar />} />
+          <Route path="/app/mi-hijo" element={<p>Perfil de mi hijo</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByTestId("nav-center-action"))
+    expect(screen.getByText("Perfil de mi hijo")).toBeInTheDocument()
   })
 })

@@ -2,13 +2,11 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import {
   Translate,
-  Check,
   CaretRight,
-  Plus,
+  Baby,
   ArrowsClockwise,
   ListBullets,
   UsersThree,
-  Heartbeat,
   Info,
   CalendarCheck,
   Hospital,
@@ -23,15 +21,12 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet"
-
-// Idiomas disponibles en la red de salud
-const LANGUAGES = [
-  { id: "es", name: "Español", native: "Español (Perú)" },
-  { id: "qu-ch", name: "Quechua Chanka", native: "Runasimi (Ayacucho / Apurímac)" },
-  { id: "qu-cz", name: "Quechua Cusco", native: "Qhichwa (Cusco / Collao)" },
-  { id: "ay", name: "Aymara", native: "Aymar aru (Puno / Altiplano)" },
-  { id: "en", name: "English", native: "English (US)" },
-]
+import { TinyCoinsBadge } from "@/components/tiny/TinyCoinsBadge"
+import { useOptionalTinyProgress } from "@/context/TinyProgressContext"
+import { LanguageSheet } from "@/components/layout/LanguageSheet"
+import { BrandMark } from "@/components/layout/BrandMark"
+import { useOptionalLanguage } from "@/i18n/LanguageContext"
+import { useOptionalAuth } from "@/context/AuthContext"
 
 // Recursos destacados con portadas ilustradas
 const FEATURED_RESOURCES = [
@@ -61,7 +56,9 @@ const FEATURED_RESOURCES = [
 export function AppIndexPage() {
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false)
   const [isAppointmentSheetOpen, setIsAppointmentSheetOpen] = useState(false)
-  const [selectedLanguage, setSelectedLanguage] = useState("es")
+  const tinyProgress = useOptionalTinyProgress()
+  const { t } = useOptionalLanguage()
+  const session = useOptionalAuth()?.session ?? null
 
   return (
     <div className="-mx-4 -mt-4 flex flex-col">
@@ -77,45 +74,45 @@ export function AppIndexPage() {
 
         {/* Barra Superior con Logo y Selector de Idioma */}
         <div className="flex items-center justify-between relative z-10">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20">
-              <Heartbeat size={22} weight="bold" className="text-white" />
-            </div>
-            <span className="text-base font-normal text-white">
-              Neuro<span className="font-semibold text-white/90">alianza</span>
-            </span>
+          <Link to="/" className="group min-w-0">
+            <BrandMark variant="light" />
           </Link>
 
-          {/* Botón de Idioma (Limpio y translúcido) */}
-          <button
-            type="button"
-            onClick={() => setIsLanguageSheetOpen(true)}
-            className="w-10 h-10 flex items-center justify-center text-white/80 hover:text-white active:scale-95 transition-transform"
-            aria-label="Seleccionar idioma"
-          >
-            <Translate size={22} weight="regular" />
-          </button>
+          <div className="flex items-center gap-2">
+            {/* NeuroCoins acumuladas en el juego del desarrollo */}
+            <TinyCoinsBadge coins={tinyProgress?.neuroCoins ?? 0} variant="contrast" />
+
+            {/* Botón de Idioma (Limpio y translúcido) */}
+            <button
+              type="button"
+              onClick={() => setIsLanguageSheetOpen(true)}
+              className="w-10 h-10 flex items-center justify-center text-white/80 hover:text-white active:scale-95 transition-transform"
+              aria-label={t("languageTitle")}
+            >
+              <Translate size={22} weight="regular" />
+            </button>
+          </div>
         </div>
 
         {/* Sección Central Destacada del Hero */}
         <div className="text-center py-20 relative z-10 space-y-1.5">
           <p className="text-lg font-normal text-white/85">
-            Bienvenido
+            {t("homeWelcome")}
           </p>
           <h1 className="text-3xl font-normal text-white tracking-tight">
-            Giovanny Jimenez
+            {session?.companionName || t("homeGuest")}
           </h1>
         </div>
 
         {/* Fila de 4 Acciones Rápidas Circulares Minimalistas */}
         <div className="grid grid-cols-4 gap-3 pt-2 relative z-10 max-w-sm mx-auto">
-          {/* Acción 1: Tamizaje */}
-          <Link to="/app/salud" className="flex flex-col items-center gap-2 group">
+          {/* Acción 1: Mi hijo */}
+          <Link to="/app/mi-hijo" className="flex flex-col items-center gap-2 group">
             <div className="w-14 h-14 rounded-full bg-white/20 hover:bg-white/25 active:scale-95 backdrop-blur-md flex items-center justify-center text-white border border-white/25 transition-all shadow-sm">
-              <Plus size={24} weight="bold" />
+              <Baby size={24} weight="bold" />
             </div>
             <span className="text-sm font-normal text-white/90 text-center leading-tight">
-              Tamizaje
+              {t("homeActionChild")}
             </span>
           </Link>
 
@@ -125,7 +122,7 @@ export function AppIndexPage() {
               <ArrowsClockwise size={24} weight="bold" />
             </div>
             <span className="text-sm font-normal text-white/90 text-center leading-tight">
-              Mi Ruta
+              {t("homeActionRoute")}
             </span>
           </Link>
 
@@ -135,7 +132,7 @@ export function AppIndexPage() {
               <ListBullets size={24} weight="bold" />
             </div>
             <span className="text-sm font-normal text-white/90 text-center leading-tight">
-              Recursos
+              {t("homeActionResources")}
             </span>
           </Link>
 
@@ -145,7 +142,7 @@ export function AppIndexPage() {
               <UsersThree size={26} weight="bold" />
             </div>
             <span className="text-sm font-normal text-white/90 text-center leading-tight">
-              Familia
+              {t("homeActionFamily")}
             </span>
           </Link>
         </div>
@@ -165,7 +162,7 @@ export function AppIndexPage() {
           <div className="space-y-1 flex-1">
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold text-white">
-                Tu próxima atención está programada
+                {t("homeNextCare")}
               </p>
               <CaretRight size={16} className="text-white/60 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0 ml-1" />
             </div>
@@ -179,13 +176,13 @@ export function AppIndexPage() {
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-foreground">
-              Último Proceso
+              {t("homeLastProcess")}
             </h2>
             <Link
               to="/app/citas"
               className="text-sm font-normal text-muted-foreground hover:text-foreground flex items-center gap-0.5"
             >
-              <span>Ver ruta</span>
+              <span>{t("homeSeeRoute")}</span>
               <CaretRight size={14} />
             </Link>
           </div>
@@ -197,7 +194,7 @@ export function AppIndexPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
-                  Mateo Quintanilla
+                  {session?.patientName || "Paciente sin registrar"}
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   Tele-interconsulta · INSN San Borja
@@ -222,13 +219,13 @@ export function AppIndexPage() {
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-foreground">
-              Aprende con Nosotros
+              {t("homeLearnWithUs")}
             </h2>
             <Link
               to="/app/recursos"
               className="text-sm font-normal text-muted-foreground hover:text-foreground flex items-center gap-0.5"
             >
-              <span>Ver todos</span>
+              <span>{t("seeAll")}</span>
               <CaretRight size={14} />
             </Link>
           </div>
@@ -291,60 +288,7 @@ export function AppIndexPage() {
       </div>
 
       {/* 3. Bottom Sheet de Selección de Idioma */}
-      <Sheet open={isLanguageSheetOpen} onOpenChange={setIsLanguageSheetOpen}>
-        <SheetContent
-          side="bottom"
-          className="pb-8 pt-4 space-y-4 max-h-[90vh] overflow-y-auto"
-        >
-          {/* Indicador de arrastre */}
-          <div className="w-12 h-1 bg-muted-foreground/30 rounded-full mx-auto" />
-
-          <SheetHeader className="text-left space-y-1">
-            <SheetTitle className="text-base font-semibold text-foreground">
-              Seleccionar Idioma
-            </SheetTitle>
-            <SheetDescription className="text-sm text-muted-foreground">
-              Elige el idioma preferido para los contenidos de la aplicación.
-            </SheetDescription>
-          </SheetHeader>
-
-          {/* Lista de Idiomas */}
-          <div className="space-y-2 pt-1">
-            {LANGUAGES.map((lang) => {
-              const isSelected = selectedLanguage === lang.id
-
-              return (
-                <button
-                  key={lang.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedLanguage(lang.id)
-                    setIsLanguageSheetOpen(false)
-                  }}
-                  className={`w-full p-3.5 rounded-2xl flex items-center justify-between transition-all active:scale-[0.99] ${isSelected
-                    ? "bg-primary/10 text-primary border border-primary/30"
-                    : "hover:bg-muted text-foreground border border-border/70"
-                    }`}
-                >
-                  <div className="text-left">
-                    <p className={`text-base ${isSelected ? "font-semibold text-primary" : "font-medium text-foreground"}`}>
-                      {lang.name}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {lang.native}
-                    </p>
-                  </div>
-                  {isSelected && (
-                    <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                      <Check size={14} weight="bold" />
-                    </div>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </SheetContent>
-      </Sheet>
+      <LanguageSheet open={isLanguageSheetOpen} onOpenChange={setIsLanguageSheetOpen} />
 
       {/* 4. Bottom Sheet de Detalles de la Próxima Atención */}
       <Sheet open={isAppointmentSheetOpen} onOpenChange={setIsAppointmentSheetOpen}>

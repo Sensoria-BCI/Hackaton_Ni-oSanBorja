@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, it, expect } from "vitest"
 import { MemoryRouter } from "react-router-dom"
 import { MobileAppLayout } from "./MobileAppLayout"
@@ -65,5 +65,25 @@ describe("MobileAppLayout (Modular Mobile-First PWA Shell)", () => {
 
     expect(screen.queryByTestId("bottom-nav-bar")).not.toBeInTheDocument()
     expect(screen.getByText("Solo Contenido")).toBeInTheDocument()
+  })
+
+  it("abre el juego del desarrollo con Tiny desde el botón central (+)", () => {
+    render(
+      <MemoryRouter initialEntries={["/app"]}>
+        <MobileAppLayout>
+          <div>Contenido</div>
+        </MobileAppLayout>
+      </MemoryRouter>
+    )
+
+    expect(screen.queryByTestId("tiny-game")).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId("nav-center-action"))
+
+    expect(screen.getByTestId("tiny-game")).toBeInTheDocument()
+    expect(screen.getByText("¡Hola! Soy Tiny")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar el juego de Tiny" }))
+    expect(screen.queryByTestId("tiny-game")).not.toBeInTheDocument()
   })
 })

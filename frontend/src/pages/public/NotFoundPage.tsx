@@ -12,7 +12,7 @@ export function NotFoundPage() {
         Página no encontrada
       </h1>
       <p className="text-md text-muted-foreground max-w-sm mb-6">
-        La ruta a la que intentas acceder no existe o fue movida dentro de la plataforma Neuroalianza.
+        La ruta a la que intentas acceder no existe o fue movida dentro de la plataforma Tinkuy.
       </p>
       <div className="flex flex-col sm:flex-row gap-3">
         <Link to="/">
