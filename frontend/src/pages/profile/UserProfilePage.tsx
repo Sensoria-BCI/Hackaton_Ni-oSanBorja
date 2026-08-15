@@ -12,6 +12,7 @@ import {
   Check,
   ShieldCheck,
 } from "@phosphor-icons/react"
+import { useNavigate } from "react-router-dom"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Sheet,
@@ -20,6 +21,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet"
+import { useOptionalAuth } from "@/context/AuthContext"
 
 // Idiomas disponibles
 const LANGUAGES = [
@@ -35,8 +37,15 @@ export function UserProfilePage() {
   const [notifications, setNotifications] = useState(true)
   const [selectedLanguage, setSelectedLanguage] = useState("es")
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false)
+  const auth = useOptionalAuth()
+  const navigate = useNavigate()
 
   const currentLang = LANGUAGES.find((l) => l.id === selectedLanguage)?.name || "Español"
+
+  const handleSignOut = () => {
+    auth?.signOut()
+    navigate("/acceso", { replace: true })
+  }
 
   return (
     <div className="-mx-4 -mt-4 flex flex-col">
@@ -222,6 +231,7 @@ export function UserProfilePage() {
         <section className="pt-2">
           <button
             type="button"
+            onClick={handleSignOut}
             className="w-full h-12 rounded-2xl bg-card border border-border/80 text-destructive text-sm font-medium flex items-center justify-center gap-2 hover:bg-destructive/5 active:scale-[0.99] transition-all"
           >
             <SignOut size={18} />

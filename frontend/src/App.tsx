@@ -1,6 +1,9 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { CaseProvider } from "@/context/CaseContext"
 import { TinyProgressProvider } from "@/context/TinyProgressContext"
+import { AuthProvider } from "@/context/AuthContext"
+import { RequireFamilySession } from "@/components/auth/RequireFamilySession"
+import { FamilyAccessPage } from "@/pages/auth/FamilyAccessPage"
 import { LandingPage } from "@/pages/public/LandingPage"
 import { NotFoundPage } from "@/pages/public/NotFoundPage"
 import { MobileAppLayout } from "@/components/layout/MobileAppLayout"
@@ -25,8 +28,18 @@ export function AppRoutes() {
       {/* 1. Ruta Principal: Landing Page Responsiva (Desktop + Móvil) */}
       <Route path="/" element={<LandingPage />} />
 
-      {/* 2. Ruta de Aplicación: Layout Modular PWA Mobile-First */}
-      <Route path="/app" element={<MobileAppLayout />}>
+      {/* 2. Acceso familiar: ingreso y registro antes de entrar a la aplicación */}
+      <Route path="/acceso" element={<FamilyAccessPage />} />
+
+      {/* 3. Ruta de Aplicación: Layout Modular PWA Mobile-First */}
+      <Route
+        path="/app"
+        element={
+          <RequireFamilySession>
+            <MobileAppLayout />
+          </RequireFamilySession>
+        }
+      >
         {/* Rutas Principales de la Barra Inferior (Diseño PWA) */}
         <Route index element={<AppIndexPage />} />
         <Route path="recursos" element={<ResourcesPage />} />
@@ -56,7 +69,7 @@ export function AppRoutes() {
         <Route path="home" element={<AppIndexPage />} />
       </Route>
 
-      {/* 3. Ruta Fallback 404 */}
+      {/* 4. Ruta Fallback 404 */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
@@ -65,11 +78,13 @@ export function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <CaseProvider>
-        <TinyProgressProvider>
-          <AppRoutes />
-        </TinyProgressProvider>
-      </CaseProvider>
+      <AuthProvider>
+        <CaseProvider>
+          <TinyProgressProvider>
+            <AppRoutes />
+          </TinyProgressProvider>
+        </CaseProvider>
+      </AuthProvider>
     </BrowserRouter>
   )
 }
