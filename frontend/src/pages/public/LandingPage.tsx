@@ -20,13 +20,13 @@ export function LandingPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20 selection:text-primary">
       {/* 1. Header de Navegación Responsive */}
       <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/85 backdrop-blur-md">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-primary to-primary/80 flex items-center justify-center text-primary-foreground shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
+            <div className="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-tr from-primary to-primary/80 flex items-center justify-center text-primary-foreground shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
               <Activity className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-xl font-bold font-heading t-tight text-foreground">
+            <div className="min-w-0">
+              <span className="text-lg sm:text-xl font-bold font-heading t-tight text-foreground">
                 Neuro<span className="text-primary">alianza</span>
               </span>
               <span className="hidden sm:inline-block ml-2 text-md font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
@@ -35,7 +35,7 @@ export function LandingPage() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link to="/app/demo">
               <Button variant="ghost" size="sm" className="hidden sm:inline-flex gap-1.5 font-medium">
                 <Sparkles className="w-4 h-4 text-primary" />
@@ -43,9 +43,12 @@ export function LandingPage() {
               </Button>
             </Link>
             <Link to="/app">
-              <Button className="gap-2 font-semibold shadow-md shadow-primary/25 min-h-10 px-5">
-                <span>Abrir Aplicación</span>
-                <ArrowRight className="w-4 h-4" />
+              {/* Debajo de 360px el rótulo completo no cabe junto a la marca, así
+                  que se acorta en vez de desbordar la página. */}
+              <Button className="gap-2 font-semibold shadow-md shadow-primary/25 min-h-10 px-4 sm:px-5">
+                <span className="hidden xs:inline">Abrir Aplicación</span>
+                <span className="xs:hidden">Abrir</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </Button>
             </Link>
           </div>

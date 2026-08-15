@@ -99,6 +99,10 @@
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Outfit', 'Plus Jakarta Sans', sans-serif;
 
+  /* Teléfonos angostos (360px y menos) siguen siendo comunes en el primer nivel
+     de atención: sin este punto de corte el encabezado desborda la página. */
+  --breakpoint-xs: 24rem;
+
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
 

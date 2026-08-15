@@ -9,12 +9,17 @@ import {
 } from "@phosphor-icons/react"
 import type { Icon } from "@phosphor-icons/react"
 
+import { useOptionalLanguage } from "@/i18n/LanguageContext"
+import type { StringKey } from "@/i18n/strings"
+
 export interface NavItem {
   id: string
   label: string
   to: string
   icon: Icon
   badgeCount?: number
+  /** Clave del diccionario; si falta se muestra `label` tal cual. */
+  labelKey?: StringKey
 }
 
 export interface BottomNavBarProps {
@@ -32,12 +37,14 @@ export const DEFAULT_BOTTOM_NAV_ITEMS: NavItem[] = [
   {
     id: "home",
     label: "Home",
+    labelKey: "navHome",
     to: "/app",
     icon: House,
   },
   {
     id: "recursos",
     label: "Recursos",
+    labelKey: "navResources",
     to: "/app/recursos",
     icon: BookOpen,
   },
@@ -45,12 +52,14 @@ export const DEFAULT_BOTTOM_NAV_ITEMS: NavItem[] = [
   {
     id: "citas",
     label: "Citas",
+    labelKey: "navAppointments",
     to: "/app/citas",
     icon: Path,
   },
   {
     id: "perfil",
     label: "Perfil",
+    labelKey: "navProfile",
     to: "/app/perfil",
     icon: User,
   },
@@ -68,6 +77,9 @@ export function BottomNavBar({
 }: BottomNavBarProps) {
   const location = useLocation()
   const navigate = useNavigate()
+  const { t } = useOptionalLanguage()
+
+  const labelOf = (item: NavItem) => (item.labelKey ? t(item.labelKey) : item.label)
 
   // Determinar ítem activo basado en la URL actual si no se proporciona activeId
   const getIsActive = (item: NavItem) => {
@@ -105,7 +117,7 @@ export function BottomNavBar({
           <button
             type="button"
             onClick={onAiClick || (() => navigate("/app/demo"))}
-            aria-label="Asistente de Inteligencia Artificial"
+            aria-label={t("navAssistant")}
             className="flex items-center justify-center w-15 h-15 rounded-full bg-foreground text-background shadow-md hover:opacity-90 active:scale-95 transition-transform duration-150 border border-border"
           >
             <Sparkle
@@ -136,7 +148,7 @@ export function BottomNavBar({
                   type="button"
                   data-testid={`nav-item-${item.id}`}
                   onClick={() => handleNavClick(item)}
-                  aria-label={item.label}
+                  aria-label={labelOf(item)}
                   aria-current={active ? "page" : undefined}
                   className={`relative flex flex-col items-center justify-center w-16 h-14 bg-transparent transition-colors duration-150 active:scale-95 ${active
                     ? "text-primary"
@@ -152,7 +164,7 @@ export function BottomNavBar({
                     className={`text-sm trk_tight mt-0.5 ${active ? "font-bold text-primary" : "font-medium text-muted-foreground"
                       }`}
                   >
-                    {item.label}
+                    {labelOf(item)}
                   </span>
                   {Boolean(item.badgeCount && item.badgeCount > 0) && (
                     <span className="absolute top-1 right-2 min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-sm font-bold flex items-center justify-center ring-2 ring-card">
@@ -171,7 +183,7 @@ export function BottomNavBar({
                 type="button"
                 data-testid="nav-center-action"
                 onClick={handleCenterClick}
-                aria-label="Jugar con Tiny y revisar el desarrollo de mi hijo"
+                aria-label={t("navCenterAction")}
                 className="group relative flex items-center justify-center w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 hover:bg-primary/90 active:scale-95 transition-transform duration-150 ring-4 ring-background border border-primary-foreground/20"
               >
                 <Plus
@@ -194,7 +206,7 @@ export function BottomNavBar({
                   type="button"
                   data-testid={`nav-item-${item.id}`}
                   onClick={() => handleNavClick(item)}
-                  aria-label={item.label}
+                  aria-label={labelOf(item)}
                   aria-current={active ? "page" : undefined}
                   className={`relative flex flex-col items-center justify-center w-16 h-14 bg-transparent transition-colors duration-150 active:scale-95 ${active
                     ? "text-primary"
@@ -210,7 +222,7 @@ export function BottomNavBar({
                     className={`text-sm trk_tight mt-0.5 leading-none text-center ${active ? "font-bold text-primary" : "font-medium text-muted-foreground"
                       }`}
                   >
-                    {item.label}
+                    {labelOf(item)}
                   </span>
                   {Boolean(item.badgeCount && item.badgeCount > 0) && (
                     <span className="absolute top-1 right-2 min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-sm font-bold flex items-center justify-center ring-2 ring-card">

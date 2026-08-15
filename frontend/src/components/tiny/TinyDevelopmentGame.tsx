@@ -20,6 +20,7 @@ import {
 import { TinyCoinsBadge } from "@/components/tiny/TinyCoinsBadge"
 import { TinyMascot, TinySpeechBubble } from "@/components/tiny/TinyMascot"
 import { playTinySound } from "@/components/tiny/tinySound"
+import { useOptionalLanguage } from "@/i18n/LanguageContext"
 
 export interface TinyDevelopmentGameProps {
   isOpen: boolean
@@ -114,6 +115,7 @@ export function TinyDevelopmentGame({ isOpen, onClose }: TinyDevelopmentGameProp
 function TinyGameSession({ onClose }: { onClose: () => void }) {
   const caseContext = useOptionalCase()
   const tinyProgress = useOptionalTinyProgress()
+  const { t, isTranslated } = useOptionalLanguage()
 
   const [screen, setScreen] = useState<GameScreen>("intro")
   const [stage, setStage] = useState<CredStage | null>(null)
@@ -201,7 +203,7 @@ function TinyGameSession({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar el juego de Tiny"
+          aria-label={t("tinyCloseGame")}
           className="flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
         >
           <X className="size-5" aria-hidden="true" />
@@ -215,7 +217,7 @@ function TinyGameSession({ onClose }: { onClose: () => void }) {
               aria-valuenow={progressPercent}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label="Avance del tamizaje"
+              aria-label={t("tinyProgressLabel")}
             >
               <div
                 data-testid="tiny-progress-fill"
@@ -227,7 +229,7 @@ function TinyGameSession({ onClose }: { onClose: () => void }) {
           </>
         ) : (
           <p className="flex-1 truncate text-base font-semibold text-foreground">
-            Juego del desarrollo
+            {t("tinyGameTitle")}
           </p>
         )}
 
@@ -235,6 +237,15 @@ function TinyGameSession({ onClose }: { onClose: () => void }) {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6">
+        {/* El contenido clínico se cita literalmente de la Libreta CRED y no se
+            traduce automáticamente: una señal de alarma mal traducida puede
+            hacer que una familia no consulte a tiempo. */}
+        {isTranslated && (
+          <p className="mb-4 rounded-xl bg-muted p-3 text-sm leading-relaxed text-muted-foreground">
+            {t("clinicalSpanishNotice")}
+          </p>
+        )}
+
         {screen === "intro" && (
           <IntroScreen onContinue={() => { playTinySound("tap"); setScreen("edad") }} />
         )}
@@ -280,22 +291,23 @@ function TinyGameSession({ onClose }: { onClose: () => void }) {
 }
 
 function IntroScreen({ onContinue }: { onContinue: () => void }) {
+  const { t } = useOptionalLanguage()
+
   return (
     <div className="flex h-full flex-col items-center justify-between gap-6 text-center">
       <div className="flex flex-1 flex-col items-center justify-center gap-8">
-        <TinySpeechBubble className="tiny-pop">¡Hola! Soy Tiny</TinySpeechBubble>
+        <TinySpeechBubble className="tiny-pop">{t("tinyHello")}</TinySpeechBubble>
         <TinyMascot
           mood="saluda"
-          className="tiny-idle w-56"
+          className="tiny-idle w-48 sm:w-56"
           label="Tiny, la mascota de Neuroalianza, saludando"
         />
         <p className="max-w-xs text-base leading-relaxed text-muted-foreground">
-          Vamos a revisar juntos cómo va el desarrollo de tu pequeño, con las mismas preguntas de la
-          Libreta CRED del MINSA.
+          {t("tinyIntro")}
         </p>
       </div>
 
-      <ChunkyButton onClick={onContinue}>Continuar</ChunkyButton>
+      <ChunkyButton onClick={onContinue}>{t("continue")}</ChunkyButton>
     </div>
   )
 }
@@ -307,13 +319,13 @@ function AgeScreen({
   suggestedStage: CredStage | null
   onSelect: (stage: CredStage) => void
 }) {
+  const { t } = useOptionalLanguage()
+
   return (
     <div className="space-y-5">
       <div className="space-y-2 text-center">
-        <h2 className="text-2xl font-bold text-foreground">¿Cuántos meses tiene?</h2>
-        <p className="text-base text-muted-foreground">
-          Elige su edad o la edad menor más cercana, como indica la libreta.
-        </p>
+        <h2 className="text-2xl font-bold text-foreground">{t("tinyAgeQuestion")}</h2>
+        <p className="text-base text-muted-foreground">{t("tinyAgeHelp")}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -336,7 +348,7 @@ function AgeScreen({
               {isSuggested && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-sm font-semibold text-primary">
                   <Check className="size-3.5" aria-hidden="true" />
-                  Su edad
+                  {t("tinyTheirAge")}
                 </span>
               )}
             </button>
@@ -356,11 +368,13 @@ function ReadyScreen({
   cardCount: number
   onContinue: () => void
 }) {
+  const { t } = useOptionalLanguage()
+
   return (
     <div className="flex h-full flex-col items-center justify-between gap-6 text-center">
       <div className="flex flex-1 flex-col items-center justify-center gap-8">
-        <TinySpeechBubble className="tiny-pop">¡Que empiece la aventura!</TinySpeechBubble>
-        <TinyMascot mood="anima" className="tiny-idle w-56" label="Tiny celebrando" />
+        <TinySpeechBubble className="tiny-pop">{t("tinyReady")}</TinySpeechBubble>
+        <TinyMascot mood="anima" className="tiny-idle w-48 sm:w-56" label="Tiny celebrando" />
         <div className="space-y-2">
           <p className="text-lg font-semibold text-foreground">{stage.label}</p>
           <p className="max-w-xs text-base leading-relaxed text-muted-foreground">
@@ -370,7 +384,7 @@ function ReadyScreen({
         </div>
       </div>
 
-      <ChunkyButton onClick={onContinue}>Empezar</ChunkyButton>
+      <ChunkyButton onClick={onContinue}>{t("tinyStart")}</ChunkyButton>
     </div>
   )
 }
@@ -390,6 +404,7 @@ function QuestionScreen({
   total: number
   onAnswer: (isAffirmative: boolean) => void
 }) {
+  const { t } = useOptionalLanguage()
   const isAlert = kind === "alerta"
 
   return (
@@ -403,10 +418,10 @@ function QuestionScreen({
                 : "bg-primary/10 text-primary"
             }`}
           >
-            {isAlert ? "Señal de alerta" : areaLabel}
+            {isAlert ? t("tinyAlertBadge") : areaLabel}
           </span>
           <span className="text-sm font-medium tabular-nums text-muted-foreground">
-            {position} de {total}
+            {position} {t("tinyOf")} {total}
           </span>
         </div>
 
@@ -424,19 +439,19 @@ function QuestionScreen({
         {isAlert ? (
           <>
             <ChunkyButton tone="danger" onClick={() => onAnswer(true)}>
-              Sí, he notado esto
+              {t("tinyAlertYes")}
             </ChunkyButton>
             <ChunkyButton tone="primary" onClick={() => onAnswer(false)}>
-              No lo he notado
+              {t("tinyAlertNo")}
             </ChunkyButton>
           </>
         ) : (
           <>
             <ChunkyButton tone="primary" onClick={() => onAnswer(true)}>
-              ¡Sí, lo hace!
+              {t("tinyYes")}
             </ChunkyButton>
             <ChunkyButton tone="neutral" onClick={() => onAnswer(false)}>
-              Aún no / a veces
+              {t("tinyNotYet")}
             </ChunkyButton>
           </>
         )}

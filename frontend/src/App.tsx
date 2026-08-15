@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { CaseProvider } from "@/context/CaseContext"
 import { TinyProgressProvider } from "@/context/TinyProgressContext"
 import { AuthProvider } from "@/context/AuthContext"
+import { LanguageProvider } from "@/i18n/LanguageContext"
 import { RequireFamilySession } from "@/components/auth/RequireFamilySession"
 import { FamilyAccessPage } from "@/pages/auth/FamilyAccessPage"
 import { LandingPage } from "@/pages/public/LandingPage"
@@ -78,13 +79,15 @@ export function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <CaseProvider>
-          <TinyProgressProvider>
-            <AppRoutes />
-          </TinyProgressProvider>
-        </CaseProvider>
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <CaseProvider>
+            <TinyProgressProvider>
+              <AppRoutes />
+            </TinyProgressProvider>
+          </CaseProvider>
+        </AuthProvider>
+      </LanguageProvider>
     </BrowserRouter>
   )
 }
