@@ -24,6 +24,8 @@ class KnowledgeBaseDocument:
     audience: str
     usage_policy: str
     relative_path: str
+    areas: tuple[str, ...] = ()
+    keywords: tuple[str, ...] = ()
 
 
 class KnowledgeBase(Protocol):

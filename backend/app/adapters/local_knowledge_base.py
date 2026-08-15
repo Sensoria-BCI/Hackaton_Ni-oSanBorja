@@ -10,6 +10,37 @@ from typing import override
 from app.ports.knowledge_base import KnowledgeBase, KnowledgeBaseDocument
 
 _NO_AVAILABLE_VALUE = "NO DISPONIBLE EN LA FUENTE"
+_TITLE_AGE_PATTERN = re.compile(r"\b(\d{1,2})\s*mes(?:es)?\b", flags=re.IGNORECASE)
+_TITLE_AGE_RANGE_PATTERN = re.compile(
+    r"\b(\d{1,2})\s*(?:a|\u2013|-)\s*(\d{1,2})\s*mes(?:es)?\b", flags=re.IGNORECASE
+)
+
+_INTENT_CATEGORY_TRIGGERS: dict[str, tuple[str, ...]] = {
+    "edad": ("edad", "meses", "etapa", "desarrollo"),
+    "senal": ("senal", "alarma", "preocupa", "no responde", "no habla", "perdio"),
+    "casa": ("casa", "actividad", "juego", "jugar", "rutina", "estimular"),
+    "consulta": ("consulta", "cita", "profesional", "observar", "registrar", "llevar"),
+    "informacion_oficial": ("oficial", "minsa", "guia", "cartilla"),
+    "hitos": ("hito", "deberia", "lograr", "alcanza", "gatea", "camina"),
+}
+
+_INTENT_CATEGORY_PRIORITY = (
+    "casa",
+    "consulta",
+    "senal",
+    "hitos",
+    "informacion_oficial",
+    "edad",
+)
+
+_AREA_TRIGGERS: dict[str, tuple[str, ...]] = {
+    "lenguaje_comunicacion": ("habla", "palabra", "lenguaje", "comunica", "nombre"),
+    "motor_grueso": ("camina", "gatea", "mueve", "motor"),
+    "motor_fino": ("mano", "agarra", "pinza", "dibuja"),
+    "social_interaccion": ("mirada", "contacto visual", "interactua", "juega con"),
+    "audicion": ("escucha", "sonido", "oye"),
+    "alimentacion": ("come", "comida", "alimentacion"),
+}
 
 
 class FileSystemKnowledgeBase(KnowledgeBase):
@@ -29,13 +60,31 @@ class FileSystemKnowledgeBase(KnowledgeBase):
         preferred_categories: tuple[str, ...] = (),
         limit: int = 4,
     ) -> list[KnowledgeBaseDocument]:
-        """Returns the top family-safe matches using lightweight lexical scoring."""
+        """Returns sources ranked by family intent, age, area, and lexical relevance."""
+        if limit <= 0:
+            return []
         documents = self._load_documents()
-        query_tokens = _tokenize(" ".join([query, *preferred_categories]))
+        intent_categories = _unique_values(
+            (*preferred_categories, *_infer_intent_categories(query))
+        )
+        requested_areas = _infer_values(query, _AREA_TRIGGERS)
+        age_eligible_documents = _filter_by_age(documents, child_age_months)
+        candidates = _filter_by_categories(age_eligible_documents, intent_categories)
+        candidates = candidates or age_eligible_documents
+        query_tokens = _tokenize(query)
         ranked = sorted(
             (
-                (_score_document(doc, query_tokens, child_age_months, preferred_categories), doc)
-                for doc in documents
+                (
+                    _score_document(
+                        doc,
+                        query_tokens,
+                        child_age_months,
+                        intent_categories,
+                        requested_areas,
+                    ),
+                    doc,
+                )
+                for doc in candidates
             ),
             key=lambda item: item[0],
             reverse=True,
@@ -83,6 +132,8 @@ def _parse_markdown_document(file_path: Path, base_path: Path) -> KnowledgeBaseD
     )
     categories = tuple(_extract_list(front_matter, "categorias"))
     resource_types = tuple(_extract_list(front_matter, "tipo_recurso"))
+    areas = tuple(_extract_list(front_matter, "areas"))
+    keywords = tuple(_extract_list(front_matter, "palabras_clave"))
     age_min_months = _extract_int(front_matter, "edad_min_meses")
     age_max_months = _extract_int(front_matter, "edad_max_meses")
     audience = _extract_scalar(front_matter, "audiencia_rag") or ""
@@ -103,6 +154,8 @@ def _parse_markdown_document(file_path: Path, base_path: Path) -> KnowledgeBaseD
         audience=audience,
         usage_policy=usage_policy,
         relative_path=str(file_path.relative_to(base_path)),
+        areas=areas,
+        keywords=keywords,
     )
 
 
@@ -200,9 +253,20 @@ def _score_document(
     document: KnowledgeBaseDocument,
     query_tokens: set[str],
     child_age_months: int | None,
-    preferred_categories: tuple[str, ...],
+    intent_categories: tuple[str, ...],
+    requested_areas: tuple[str, ...],
 ) -> int:
     """Assigns a simple retrieval score to each candidate document."""
+    return (
+        _score_lexical_match(document, query_tokens)
+        + _score_metadata_match(document, intent_categories, requested_areas)
+        + _score_age_match(document, child_age_months)
+        + int(document.official_url is not None)
+    )
+
+
+def _score_lexical_match(document: KnowledgeBaseDocument, query_tokens: set[str]) -> int:
+    """Scores title, metadata, and excerpt overlap with the family wording."""
     haystack = _normalize_text(
         " ".join(
             [
@@ -210,12 +274,13 @@ def _score_document(
                 document.institution,
                 " ".join(document.categories),
                 " ".join(document.resource_types),
+                " ".join(document.areas),
+                " ".join(document.keywords),
                 document.excerpt,
             ]
         )
     )
     title_tokens = _tokenize(document.title)
-    doc_categories = {_normalize_text(category) for category in document.categories}
     score = 0
 
     for token in query_tokens:
@@ -224,17 +289,29 @@ def _score_document(
         elif token in haystack:
             score += 2
 
-    for category in preferred_categories:
-        if _normalize_text(category) in doc_categories:
-            score += 3
-
-    if child_age_months is not None and _matches_age(document, child_age_months):
-        score += 4
-
-    if document.official_url is not None:
-        score += 1
-
     return score
+
+
+def _score_metadata_match(
+    document: KnowledgeBaseDocument,
+    intent_categories: tuple[str, ...],
+    requested_areas: tuple[str, ...],
+) -> int:
+    """Prioritizes the controlled category and development-area mapping."""
+    document_categories = {_normalize_text(category) for category in document.categories}
+    document_areas = {_normalize_text(area) for area in document.areas}
+    category_score = sum(
+        16 if index == 0 else 8
+        for index, category in enumerate(intent_categories)
+        if _normalize_text(category) in document_categories
+    )
+    area_score = sum(8 for area in requested_areas if _normalize_text(area) in document_areas)
+    return category_score + area_score
+
+
+def _score_age_match(document: KnowledgeBaseDocument, child_age_months: int | None) -> int:
+    """Adds relevance only when the source explicitly covers the child's age."""
+    return 4 if child_age_months is not None and _matches_age(document, child_age_months) else 0
 
 
 def _matches_age(document: KnowledgeBaseDocument, child_age_months: int) -> bool:
@@ -246,6 +323,70 @@ def _matches_age(document: KnowledgeBaseDocument, child_age_months: int) -> bool
     if min_age is not None and child_age_months < min_age:
         return False
     return max_age is None or child_age_months <= max_age
+
+
+def _has_compatible_age_range(document: KnowledgeBaseDocument, child_age_months: int) -> bool:
+    """Rejects declared or title-specific age ranges that do not fit the child."""
+    if document.age_min_months is not None or document.age_max_months is not None:
+        return _matches_age(document, child_age_months)
+    title_age_ranges = [
+        (int(minimum), int(maximum))
+        for minimum, maximum in _TITLE_AGE_RANGE_PATTERN.findall(document.title)
+    ]
+    if title_age_ranges:
+        return any(minimum <= child_age_months <= maximum for minimum, maximum in title_age_ranges)
+    title_ages = [int(value) for value in _TITLE_AGE_PATTERN.findall(document.title)]
+    return not title_ages or child_age_months in title_ages
+
+
+def _filter_by_categories(
+    documents: list[KnowledgeBaseDocument], categories: tuple[str, ...]
+) -> list[KnowledgeBaseDocument]:
+    """Restricts retrieval to mapped intents when the corpus has matching resources."""
+    normalized_categories = {_normalize_text(category) for category in categories}
+    if not normalized_categories:
+        return []
+    return [
+        document
+        for document in documents
+        if normalized_categories.intersection(
+            _normalize_text(category) for category in document.categories
+        )
+    ]
+
+
+def _filter_by_age(
+    documents: list[KnowledgeBaseDocument], child_age_months: int | None
+) -> list[KnowledgeBaseDocument]:
+    """Removes sources whose declared age range excludes the child's current age."""
+    if child_age_months is None:
+        return documents
+    return [
+        document for document in documents if _has_compatible_age_range(document, child_age_months)
+    ]
+
+
+def _infer_values(query: str, mapping: dict[str, tuple[str, ...]]) -> tuple[str, ...]:
+    """Maps family wording to controlled RAG metadata values."""
+    normalized_query = _normalize_text(query)
+    return tuple(
+        value
+        for value, triggers in mapping.items()
+        if any(trigger in normalized_query for trigger in triggers)
+    )
+
+
+def _infer_intent_categories(query: str) -> tuple[str, ...]:
+    """Orders multiple user goals while keeping the requested action first."""
+    detected_categories = set(_infer_values(query, _INTENT_CATEGORY_TRIGGERS))
+    return tuple(
+        category for category in _INTENT_CATEGORY_PRIORITY if category in detected_categories
+    )
+
+
+def _unique_values(values: tuple[str, ...]) -> tuple[str, ...]:
+    """Preserves order while removing repeated metadata values."""
+    return tuple(dict.fromkeys(values))
 
 
 def _tokenize(value: str) -> set[str]:

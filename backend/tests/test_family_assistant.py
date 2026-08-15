@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from app.adapters.local_knowledge_base import FileSystemKnowledgeBase
 from app.adapters.memory.unit_of_work import InMemoryUnitOfWork
 from app.adapters.ollama_client import OllamaClientError
 from app.config import Settings
@@ -130,6 +131,106 @@ def test_family_assistant_rejects_possible_identifiers(client: TestClient) -> No
     assert "DNI o teléfonos" in response.json()["errors"][0]["msg"]
 
 
+def test_knowledge_base_maps_family_intent_to_rag_category(tmp_path: Path) -> None:
+    knowledge_base_path = tmp_path / "knowledge_base"
+    _write_rag_resource(
+        knowledge_base_path,
+        {
+            "folder": "03_casa",
+            "resource_id": "CASA_001",
+            "title": "Actividades para realizar en el hogar",
+            "category": "casa",
+            "content": "Juegos simples y rutinas para acompañar el desarrollo en casa.",
+        },
+    )
+    _write_rag_resource(
+        knowledge_base_path,
+        {
+            "folder": "02_senales",
+            "resource_id": "SENAL_GENERAL_001",
+            "title": "Señales generales",
+            "category": "senal",
+            "content": "Observa cambios importantes en el desarrollo.",
+        },
+    )
+    _write_rag_resource(
+        knowledge_base_path,
+        {
+            "folder": "02_senales",
+            "resource_id": "SENAL_LENGUAJE_001",
+            "title": "Señales de lenguaje",
+            "category": "senal",
+            "content": "Observa la comunicación y las palabras que usa el niño.",
+            "area": "lenguaje_comunicacion",
+        },
+    )
+    _write_rag_resource(
+        knowledge_base_path,
+        {
+            "folder": "06_hitos",
+            "resource_id": "HITO_0_A_6_MESES",
+            "title": "Hitos de 0 a 6 meses",
+            "category": "hitos",
+            "content": "Hitos para los primeros seis meses.",
+        },
+    )
+    _write_rag_resource(
+        knowledge_base_path,
+        {
+            "folder": "06_hitos",
+            "resource_id": "HITO_3_MESES",
+            "title": "Hitos de desarrollo: 3 meses",
+            "category": "hitos",
+            "content": "Hitos para los tres meses.",
+        },
+    )
+    _write_rag_resource(
+        knowledge_base_path,
+        {
+            "folder": "06_hitos",
+            "resource_id": "HITO_GENERAL",
+            "title": "Hitos del desarrollo infantil",
+            "category": "hitos",
+            "content": "Registra los logros del desarrollo según la etapa.",
+        },
+    )
+    _write_rag_resource(
+        knowledge_base_path,
+        {
+            "folder": "04_consulta",
+            "resource_id": "CONSULTA_001",
+            "title": "Preparación para la consulta",
+            "category": "consulta",
+            "content": "Registra qué observas y prepara preguntas para el profesional.",
+        },
+    )
+    knowledge_base = FileSystemKnowledgeBase(knowledge_base_path)
+
+    home_results = knowledge_base.search(query="¿Qué actividad puedo hacer en casa?")
+    consultation_results = knowledge_base.search(
+        query="¿Qué debo observar y llevar antes de la consulta?"
+    )
+    mixed_results = knowledge_base.search(
+        query="Me preocupa que no habla, ¿qué juego puedo hacer en casa?"
+    )
+    milestone_results = knowledge_base.search(
+        query="¿Qué hito debería lograr a los 18 meses?", child_age_months=18
+    )
+    language_results = knowledge_base.search(query="¿Qué señal observo si no habla?")
+    early_milestone_results = knowledge_base.search(
+        query="¿Qué hito debería lograr a los 3 meses?", child_age_months=3
+    )
+
+    assert home_results[0].resource_id == "CASA_001"
+    assert consultation_results[0].resource_id == "CONSULTA_001"
+    assert mixed_results[0].resource_id == "CASA_001"
+    assert milestone_results[0].resource_id == "HITO_GENERAL"
+    assert "HITO_3_MESES" not in {result.resource_id for result in milestone_results}
+    assert language_results[0].resource_id == "SENAL_LENGUAJE_001"
+    assert "HITO_0_A_6_MESES" in {result.resource_id for result in early_milestone_results}
+    assert knowledge_base.search(query="actividad en casa", limit=0) == []
+
+
 @pytest.mark.asyncio
 async def test_family_assistant_rolls_back_when_model_fails() -> None:
     document = KnowledgeBaseDocument(
@@ -235,3 +336,39 @@ En casa puedes observar juegos compartidos, lenguaje y contacto visual.
         encoding="utf-8",
     )
     return tmp_path / "knowledge_base"
+
+
+def _write_rag_resource(knowledge_base_path: Path, resource: dict[str, str]) -> None:
+    resource_directory = knowledge_base_path / "02_RAG_READY" / resource["folder"]
+    resource_directory.mkdir(parents=True, exist_ok=True)
+    resource_path = resource_directory / f"{resource['resource_id']}.md"
+    metadata_lines = [
+        "---",
+        f'id: "{resource["resource_id"]}"',
+        f'titulo: "{resource["title"]}"',
+        "tipo_recurso:",
+        '  - "lectura"',
+        "categorias:",
+        f'  - "{resource["category"]}"',
+    ]
+    if "area" in resource:
+        metadata_lines.extend(["areas:", f'  - "{resource["area"]}"'])
+    metadata_lines.extend(
+        [
+            "fuente:",
+            '  institucion: "MINSA"',
+            'url_original: "https://www.gob.pe/recurso-oficial"',
+            'audiencia_rag: "familias_y_profesionales"',
+            'uso_permitido_rag: "orientacion_no_diagnostica_con_fuente"',
+            "---",
+            "",
+            "# Contenido crudo",
+            "",
+            resource["content"],
+            "",
+        ]
+    )
+    resource_path.write_text(
+        "\n".join(metadata_lines),
+        encoding="utf-8",
+    )
