@@ -34,7 +34,7 @@ describe("AiAssistantModal", () => {
 
   it("envía una consulta sin datos identificatorios y muestra sus fuentes", async () => {
     askAssistantMock.mockResolvedValueOnce({
-      answer: "Puedes revisar actividades simples acordes a su edad.",
+      answer: "Puedes revisar **actividades simples** acordes a su edad.",
       disclaimer: "Esta orientación no reemplaza una evaluación profesional.",
       sources: [
         {
@@ -42,6 +42,9 @@ describe("AiAssistantModal", () => {
           title: "Cartilla de señales de alerta",
           institution: "MINSA",
           url: "https://www.gob.pe/minsa",
+          resourceTypes: ["lectura"],
+          excerpt: "Material de referencia para familias.",
+          relativePath: "02_RAG_READY/02_senales/MINSA_CARTILLA_TEA_2022.md",
         },
       ],
     })
@@ -66,9 +69,10 @@ describe("AiAssistantModal", () => {
       })
     })
 
-    expect(await screen.findByText("Puedes revisar actividades simples acordes a su edad.")).toBeInTheDocument()
+    expect(await screen.findByText("actividades simples").then((element) => element.tagName)).toBe("STRONG")
     expect(screen.getByText("Esta orientación no reemplaza una evaluación profesional.")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: /cartilla de señales de alerta/i })).toHaveAttribute(
+    fireEvent.click(screen.getByRole("button", { name: /cartilla de señales de alerta/i }))
+    expect(await screen.findByRole("link", { name: /abrir fuente oficial/i })).toHaveAttribute(
       "href",
       "https://www.gob.pe/minsa",
     )

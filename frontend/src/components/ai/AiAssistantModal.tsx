@@ -1,10 +1,11 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { ArrowUp, BookOpen, ExternalLink, LockKeyhole, Sparkles } from "lucide-react"
 
 import { askAssistant, type AssistantHistoryMessage, type AssistantSource } from "@/services/assistantApi"
 import { useOptionalCase } from "@/context/CaseContext"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { RagResourceViewerSheet } from "@/components/resources/RagResourceViewerSheet"
 import {
   Sheet,
   SheetContent,
@@ -35,12 +36,36 @@ const STARTER_PROMPTS = [
 const POSSIBLE_PERSONAL_IDENTIFIER = /\b\d(?:[\s-]?\d){7,8}\b/
 const MAX_MESSAGE_LENGTH = 1_200
 
+function renderInlineMarkdown(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**")
+      ? <strong key={index}>{part.slice(2, -2)}</strong>
+      : part,
+  )
+}
+
+function AssistantResponseText({ content }: { content: string }) {
+  return (
+    <div className="space-y-2">
+      {content.split(/\n\s*\n/).map((block, blockIndex) => {
+        const lines = block.split("\n")
+        const isList = lines.every((line) => /^[-*]\s+/.test(line))
+        if (isList) {
+          return <ul key={blockIndex} className="list-disc space-y-1 pl-5">{lines.map((line, lineIndex) => <li key={lineIndex}>{renderInlineMarkdown(line.replace(/^[-*]\s+/, ""))}</li>)}</ul>
+        }
+        return <p key={blockIndex}>{lines.map((line, lineIndex) => <span key={lineIndex}>{lineIndex > 0 && <br />}{renderInlineMarkdown(line)}</span>)}</p>
+      })}
+    </div>
+  )
+}
+
 export function AiAssistantModal({ isOpen, onClose }: AiAssistantModalProps) {
   const caseContext = useOptionalCase()
   const [hasConsent, setHasConsent] = useState(false)
   const [draft, setDraft] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
+  const [selectedResource, setSelectedResource] = useState<AssistantSource | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 1,
@@ -146,31 +171,24 @@ export function AiAssistantModal({ isOpen, onClose }: AiAssistantModalProps) {
                 {messages.map((message) => (
                   <article
                     key={message.id}
-                    className={message.role === "user" ? "ml-10 rounded-2xl rounded-br-md bg-primary px-4 py-3 text-sm leading-6 text-primary-foreground" : "mr-6 rounded-2xl rounded-bl-md border border-border bg-card px-4 py-3 text-sm leading-6 text-foreground"}
+                    className={message.role === "user" ? "ml-10 rounded-2xl rounded-br-md bg-primary px-4 py-3 text-base leading-7 text-primary-foreground" : "mr-6 rounded-2xl rounded-bl-md border border-border bg-card px-4 py-3 text-base leading-7 text-foreground"}
                   >
-                    <p>{message.content}</p>
+                    {message.role === "assistant" ? <AssistantResponseText content={message.content} /> : <p>{message.content}</p>}
                     {message.disclaimer && (
-                      <p className="mt-3 border-t border-border/80 pt-3 text-xs leading-5 text-muted-foreground">
+                      <p className="mt-3 border-t border-border/80 pt-3 text-base leading-6 text-muted-foreground">
                         {message.disclaimer}
                       </p>
                     )}
                     {message.sources && message.sources.length > 0 && (
                       <div className="mt-3 border-t border-border/80 pt-3">
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Fuentes</p>
+                        <p className="mb-2 text-base font-semibold uppercase tracking-wide text-muted-foreground">Fuentes</p>
                         <ul className="space-y-2">
                           {message.sources.map((source) => (
-                            <li key={source.id} className="text-xs leading-5">
-                              {source.url ? (
-                                <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-start gap-1 font-medium text-primary underline-offset-2 hover:underline">
-                                  <ExternalLink aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                                  <span>{source.title} · {source.institution}</span>
-                                </a>
-                              ) : (
-                                <span className="inline-flex items-start gap-1 text-muted-foreground">
-                                  <BookOpen aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                                  <span>{source.title} · {source.institution}</span>
-                                </span>
-                              )}
+                            <li key={source.id} className="text-base leading-6">
+                              <button type="button" className="flex min-h-11 w-full items-start gap-2 rounded-xl border border-border bg-background px-3 py-2 text-left text-primary transition-colors hover:bg-muted" onClick={() => setSelectedResource(source)}>
+                                {source.resourceTypes.includes("video") ? <ExternalLink aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" /> : <BookOpen aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
+                                <span><strong>{source.title}</strong><br /><span className="text-muted-foreground">{source.institution} · {source.resourceTypes.includes("video") ? "Ver video" : "Leer ficha"}</span></span>
+                              </button>
                             </li>
                           ))}
                         </ul>
@@ -225,6 +243,7 @@ export function AiAssistantModal({ isOpen, onClose }: AiAssistantModalProps) {
             </form>
           </section>
         )}
+        <RagResourceViewerSheet resource={selectedResource} onClose={() => setSelectedResource(null)} />
       </SheetContent>
     </Sheet>
   )

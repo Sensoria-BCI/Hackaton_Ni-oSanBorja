@@ -17,6 +17,7 @@ from app.services.family_assistant import (
     AssistantUnavailableError,
     FamilyAssistantInput,
     FamilyAssistantService,
+    _sanitize_answer,
 )
 
 
@@ -99,6 +100,19 @@ def test_family_assistant_chat_returns_traceable_sources(tmp_path: Path) -> None
     assert len(payload["sources"]) == 1
     assert payload["sources"][0]["title"] == "Señales de alerta del desarrollo"
     assert payload["sources"][0]["official_url"] == "https://www.gob.pe/recurso-oficial"
+    assert payload["sources"][0]["resource_types"] == ["lectura"]
+
+
+def test_sanitize_answer_preserves_safe_markdown_and_blocks_diagnostic_markdown() -> None:
+    safe_answer = "- Revisa **la cartilla oficial**.\n\nLuego anota lo que observas."
+
+    assert _sanitize_answer(safe_answer) == safe_answer
+    assert _sanitize_answer("El niño tiene **autismo**.").startswith(
+        "No puedo indicar medicación ni confirmar diagnósticos."
+    )
+    assert _sanitize_answer("El niño es **autista**.").startswith(
+        "No puedo indicar medicación ni confirmar diagnósticos."
+    )
 
 
 def test_family_assistant_chat_requires_consent(client: TestClient) -> None:

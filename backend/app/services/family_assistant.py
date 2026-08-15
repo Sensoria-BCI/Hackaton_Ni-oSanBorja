@@ -169,7 +169,10 @@ def _build_messages(
             "Fuentes disponibles:",
             formatted_sources,
             "",
-            "Responde en español claro para familias. Máximo 3 párrafos cortos.",
+            (
+                "Responde en español claro para familias. Máximo 3 párrafos cortos. "
+                "Puedes usar viñetas y **negrita** solo para nombrar recursos de las fuentes."
+            ),
         ]
     )
     messages = [AssistantMessage(role="system", content=system_prompt), *request.history]
@@ -207,11 +210,13 @@ def _build_guardrail_answer(sources: tuple[KnowledgeBaseDocument, ...]) -> str:
 
 def _sanitize_answer(answer: str) -> str:
     """Removes unsupported diagnostic phrasing from model output."""
-    cleaned = re.sub(r"\s+", " ", answer).strip()
+    cleaned = re.sub(r"[ \t]+", " ", answer)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+    plain_text = re.sub(r"[*_`]+", "", cleaned)
     if re.search(
         r"\b(?:\d+\s*(?:mg|ml)|dosis|dosific|recet|medicaci[oó]n|"
         r"tiene\s+(?:autismo|tdah|asperger)|es\s+autista)\b",
-        cleaned,
+        plain_text,
         flags=re.IGNORECASE,
     ):
         return (

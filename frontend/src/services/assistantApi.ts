@@ -3,6 +3,9 @@ export interface AssistantSource {
   title: string
   institution: string
   url?: string
+  resourceTypes: string[]
+  excerpt: string
+  relativePath: string
 }
 
 export interface AssistantResponse {
@@ -19,6 +22,9 @@ interface AssistantApiResponse {
     title: string
     institution: string
     official_url: string | null
+    resource_types: string[]
+    excerpt: string
+    relative_path: string
   }>
 }
 
@@ -69,6 +75,9 @@ export async function askAssistant({ message, childAgeMonths, history }: AskAssi
       title: source.title,
       institution: source.institution,
       url: source.official_url ?? undefined,
+      resourceTypes: source.resource_types,
+      excerpt: source.excerpt,
+      relativePath: source.relative_path,
     })),
   }
 }
