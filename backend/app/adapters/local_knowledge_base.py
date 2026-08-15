@@ -154,6 +154,7 @@ def _parse_markdown_document(file_path: Path, base_path: Path) -> KnowledgeBaseD
         audience=audience,
         usage_policy=usage_policy,
         relative_path=str(file_path.relative_to(base_path)),
+        source_file_path=_extract_scalar(front_matter, "archivo_origen_local"),
         areas=areas,
         keywords=keywords,
     )

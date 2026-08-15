@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import FileResponse
 
 from app.api.deps import (
     get_assistant_chat_dep,
@@ -81,6 +83,21 @@ async def chat_with_family_assistant(
     )
 
 
+@family_router.get(
+    "/assistant/source-file",
+    summary="Descarga segura del archivo fuente local usado por el RAG",
+)
+async def download_family_assistant_source_file(
+    path: Annotated[str, Query(min_length=1, max_length=300)],
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> FileResponse:
+    """Returns a local source file from the configured knowledge base."""
+    source_path = _resolve_source_file_path(settings, path)
+    if not source_path.exists() or not source_path.is_file():
+        raise HTTPException(status_code=404, detail="No se encontró el archivo fuente.")
+    return FileResponse(source_path, filename=source_path.name)
+
+
 def _to_source_response(source: KnowledgeBaseDocument) -> FamilyAssistantSourceResponse:
     """Converts a retrieved document into the public API response contract."""
     return FamilyAssistantSourceResponse(
@@ -95,4 +112,25 @@ def _to_source_response(source: KnowledgeBaseDocument) -> FamilyAssistantSourceR
         age_max_months=source.age_max_months,
         excerpt=source.excerpt,
         relative_path=source.relative_path,
+        source_file_path=source.source_file_path,
     )
+
+
+def _resolve_source_file_path(settings: Settings, requested_path: str) -> Path:
+    """Resolves only relative files inside the configured knowledge base."""
+    relative_path = Path(requested_path)
+    if relative_path.is_absolute() or ".." in relative_path.parts:
+        raise HTTPException(status_code=400, detail="Ruta de archivo no permitida.")
+    if relative_path.parts[:2] != ("00_RAW", "source_files"):
+        raise HTTPException(status_code=400, detail="Ruta de archivo no permitida.")
+
+    project_root = Path(__file__).resolve().parents[3]
+    knowledge_base_path = Path(settings.KNOWLEDGE_BASE_PATH)
+    if not knowledge_base_path.is_absolute():
+        knowledge_base_path = project_root / knowledge_base_path
+
+    base_path = knowledge_base_path.resolve()
+    source_path = (base_path / relative_path).resolve()
+    if not source_path.is_relative_to(base_path):
+        raise HTTPException(status_code=400, detail="Ruta de archivo no permitida.")
+    return source_path

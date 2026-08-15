@@ -101,6 +101,7 @@ def test_family_assistant_chat_returns_traceable_sources(tmp_path: Path) -> None
     assert payload["sources"][0]["title"] == "Señales de alerta del desarrollo"
     assert payload["sources"][0]["official_url"] == "https://www.gob.pe/recurso-oficial"
     assert payload["sources"][0]["resource_types"] == ["lectura"]
+    assert payload["sources"][0]["source_file_path"] == "00_RAW/source_files/MINSA_ALERTA_001.pdf"
 
 
 def test_sanitize_answer_preserves_safe_markdown_and_blocks_diagnostic_markdown() -> None:
@@ -143,6 +144,38 @@ def test_family_assistant_rejects_possible_identifiers(client: TestClient) -> No
 
     assert response.status_code == 422
     assert "DNI o teléfonos" in response.json()["errors"][0]["msg"]
+
+
+def test_family_assistant_downloads_real_source_file(tmp_path: Path) -> None:
+    knowledge_base_path = _create_sample_knowledge_base(tmp_path)
+    settings = Settings(KNOWLEDGE_BASE_PATH=str(knowledge_base_path))
+    reset_container(settings=settings)
+    app = create_app(settings=settings)
+
+    with TestClient(app) as client:
+        response = client.get(
+            "/api/v1/family/assistant/source-file",
+            params={"path": "00_RAW/source_files/MINSA_ALERTA_001.pdf"},
+        )
+
+    assert response.status_code == 200
+    assert response.content == b"%PDF-1.4\nrecurso real\n"
+    assert "MINSA_ALERTA_001.pdf" in response.headers["content-disposition"]
+
+
+def test_family_assistant_download_rejects_path_traversal(tmp_path: Path) -> None:
+    knowledge_base_path = _create_sample_knowledge_base(tmp_path)
+    settings = Settings(KNOWLEDGE_BASE_PATH=str(knowledge_base_path))
+    reset_container(settings=settings)
+    app = create_app(settings=settings)
+
+    with TestClient(app) as client:
+        response = client.get(
+            "/api/v1/family/assistant/source-file",
+            params={"path": "../secret.pdf"},
+        )
+
+    assert response.status_code == 400
 
 
 def test_knowledge_base_maps_family_intent_to_rag_category(tmp_path: Path) -> None:
@@ -323,6 +356,9 @@ async def test_family_assistant_bypasses_model_for_medication_request() -> None:
 def _create_sample_knowledge_base(tmp_path: Path) -> Path:
     knowledge_base_path = tmp_path / "knowledge_base" / "02_RAG_READY" / "02_senales"
     knowledge_base_path.mkdir(parents=True)
+    source_files_path = tmp_path / "knowledge_base" / "00_RAW" / "source_files"
+    source_files_path.mkdir(parents=True)
+    (source_files_path / "MINSA_ALERTA_001.pdf").write_bytes(b"%PDF-1.4\nrecurso real\n")
     sample_file = knowledge_base_path / "MINSA_ALERTA_001.md"
     sample_file.write_text(
         """---
@@ -338,6 +374,7 @@ edad_max_meses: 24
 fuente:
   institucion: "MINSA"
 url_original: "https://www.gob.pe/recurso-oficial"
+archivo_origen_local: "00_RAW/source_files/MINSA_ALERTA_001.pdf"
 audiencia_rag: "familias_y_profesionales"
 uso_permitido_rag: "orientacion_no_diagnostica_con_fuente"
 ---

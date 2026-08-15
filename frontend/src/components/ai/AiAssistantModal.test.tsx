@@ -7,6 +7,7 @@ import { AiAssistantModal } from "./AiAssistantModal"
 
 vi.mock("@/services/assistantApi", () => ({
   askAssistant: vi.fn(),
+  getAssistantSourceFileUrl: (sourceFilePath: string) => `/source-file?path=${sourceFilePath}`,
 }))
 
 const askAssistantMock = vi.mocked(askAssistant)
@@ -45,6 +46,7 @@ describe("AiAssistantModal", () => {
           resourceTypes: ["lectura"],
           excerpt: "Material de referencia para familias.",
           relativePath: "02_RAG_READY/02_senales/MINSA_CARTILLA_TEA_2022.md",
+          sourceFilePath: "00_RAW/source_files/MINSA_CARTILLA_TEA_2022.pdf",
         },
       ],
     })

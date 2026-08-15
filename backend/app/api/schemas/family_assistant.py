@@ -55,6 +55,7 @@ class FamilyAssistantSourceResponse(BaseModel):
     age_max_months: int | None
     excerpt: str
     relative_path: str
+    source_file_path: str | None = None
 
 
 class FamilyAssistantChatResponse(BaseModel):

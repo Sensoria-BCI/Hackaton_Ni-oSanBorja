@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Download, ExternalLink, FileText, Play, WifiOff } from "lucide-react"
 
-import type { AssistantSource } from "@/services/assistantApi"
+import { getAssistantSourceFileUrl, type AssistantSource } from "@/services/assistantApi"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -45,10 +45,16 @@ function downloadResourceSheet(resource: AssistantSource) {
   URL.revokeObjectURL(downloadUrl)
 }
 
+function getFallbackDownloadName(resource: AssistantSource) {
+  return `${resource.id.toLowerCase()}-resumen.txt`
+}
+
 export function RagResourceViewerSheet({ resource, onClose }: RagResourceViewerSheetProps) {
   const [isOnline, setIsOnline] = useState(() => navigator.onLine)
   const embedUrl = getYouTubeEmbedUrl(resource?.url)
   const isVideo = resource?.resourceTypes.includes("video") && Boolean(embedUrl)
+  const sourceFileUrl = resource?.sourceFilePath ? getAssistantSourceFileUrl(resource.sourceFilePath) : undefined
+  const sourceFileName = resource?.sourceFilePath?.split("/").at(-1)
 
   useEffect(() => {
     const updateOnlineStatus = () => setIsOnline(navigator.onLine)
@@ -102,14 +108,32 @@ export function RagResourceViewerSheet({ resource, onClose }: RagResourceViewerS
                   </a>
                 </Button>
               )}
-              <Button type="button" variant={resource.url ? "outline" : "default"} className="h-11 w-full" onClick={() => downloadResourceSheet(resource)}>
-                <Download aria-hidden="true" />
-                Guardar ficha en mi dispositivo
-              </Button>
+              {sourceFileUrl ? (
+                <Button asChild type="button" variant={resource.url ? "outline" : "default"} className="h-11 w-full">
+                  <a href={sourceFileUrl} download={sourceFileName}>
+                    <Download aria-hidden="true" />
+                    Guardar ficha original
+                  </a>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant={resource.url ? "outline" : "default"}
+                  className="h-11 w-full"
+                  onClick={() => downloadResourceSheet(resource)}
+                >
+                  <Download aria-hidden="true" />
+                  Guardar resumen del recurso
+                </Button>
+              )}
             </div>
 
             <p className="text-base leading-6 text-muted-foreground">
-              {resource.url ? "Fuente oficial enlazada." : `Referencia local: ${resource.relativePath}`}
+              {sourceFileName
+                ? `Archivo RAG original: ${sourceFileName}`
+                : resource.url
+                  ? "Fuente oficial enlazada."
+                  : `Referencia local: ${resource.relativePath}. Se guardará ${getFallbackDownloadName(resource)}.`}
             </p>
           </>
         )}

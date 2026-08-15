@@ -24,6 +24,7 @@ class KnowledgeBaseDocument:
     audience: str
     usage_policy: str
     relative_path: str
+    source_file_path: str | None = None
     areas: tuple[str, ...] = ()
     keywords: tuple[str, ...] = ()
 

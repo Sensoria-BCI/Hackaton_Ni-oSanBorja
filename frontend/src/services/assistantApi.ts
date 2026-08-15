@@ -6,6 +6,7 @@ export interface AssistantSource {
   resourceTypes: string[]
   excerpt: string
   relativePath: string
+  sourceFilePath?: string
 }
 
 export interface AssistantResponse {
@@ -25,6 +26,7 @@ interface AssistantApiResponse {
     resource_types: string[]
     excerpt: string
     relative_path: string
+    source_file_path: string | null
   }>
 }
 
@@ -78,6 +80,11 @@ export async function askAssistant({ message, childAgeMonths, history }: AskAssi
       resourceTypes: source.resource_types,
       excerpt: source.excerpt,
       relativePath: source.relative_path,
+      sourceFilePath: source.source_file_path ?? undefined,
     })),
   }
+}
+
+export function getAssistantSourceFileUrl(sourceFilePath: string) {
+  return `${API_BASE_URL}/api/v1/family/assistant/source-file?path=${encodeURIComponent(sourceFilePath)}`
 }
